@@ -1,0 +1,293 @@
+"""
+A link budget at one elevation, without an orbit. The start values are the public JPSS-1 budget
+at 5 degrees elevation (470-REF-00184 Rev A, Figure A-1). Its published margin is 1.18 dB.
+"""
+component LinkBudget
+  transmitter = Transmitter(power = transmit_power, circuit_loss_db = circuit_loss_db) {^transmitter}
+  antenna = PatchAntenna(peak_gain_dbi = antenna_gain_dbi, rolloff = 0) {^antenna}
+  free_space = FreeSpacePath(frequency_ghz = frequency_ghz) {^free_space}
+  atmosphere = Atmosphere(zenith_loss_db = zenith_loss_db) {^atmosphere}
+  receiver = GroundReceiver(gt_zenith_db = gt_zenith_db, gt_slope_db = gt_slope_db, fixed_loss_db = fixed_loss_db) {^receiver}
+  demodulator = Demodulator(data_rate_mbps = data_rate_mbps, required_ebn0_db = required_ebn0_db,
+                            implementation_loss_db = implementation_loss_db) {^demodulator}
+
+  "Elevation of the satellite [deg]"
+  parameter elevation_deg::Real = 5.0
+  "Distance to the satellite [km]"
+  parameter range_km::Real = 2835.0
+  "Transmitter output power [W]"
+  parameter transmit_power::Power = 7.8
+  "Loss between the transmitter and the antenna [dB]"
+  parameter circuit_loss_db::Real = 2.0
+  "Antenna gain towards the station [dBi]"
+  parameter antenna_gain_dbi::Real = 5.5
+  "Carrier frequency [GHz]"
+  parameter frequency_ghz::Real = 7.812
+  "Atmosphere loss straight up [dB]"
+  parameter zenith_loss_db::Real = 0.318
+  "Fixed losses: polarization, multipath and pointing [dB]"
+  parameter fixed_loss_db::Real = 1.46
+  "G/T straight up [dB/K]"
+  parameter gt_zenith_db::Real = 23.66
+  "Decrease of G/T for each extra thickness of atmosphere [dB]"
+  parameter gt_slope_db::Real = 0.0917
+  "Information data rate [Mbit/s]: 15 x 223/255"
+  parameter data_rate_mbps::Real = 13.1176
+  "Eb/N0 that the code needs [dB]"
+  parameter required_ebn0_db::Real = 4.4
+  "Loss of the real modulator and demodulator [dB]"
+  parameter implementation_loss_db::Real = 2.5
+  "Time marker. A link budget has no states, and the solver needs one."
+  variable clock::Real
+relations
+  initial clock = 0
+  der(clock) = 1
+  antenna.off_nadir = 0
+  free_space.range = 1000 * range_km
+  atmosphere.elevation = deg2rad(elevation_deg)
+  receiver.elevation = deg2rad(elevation_deg)
+  connect(transmitter.signal_out, antenna.signal_in) {^s1}
+  connect(antenna.signal_out, free_space.signal_in) {^s2}
+  connect(free_space.signal_out, atmosphere.signal_in) {^s3}
+  connect(atmosphere.signal_out, receiver.signal_in) {^s4}
+  connect(receiver.cn0, demodulator.cn0) {^s5}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/LinkBudget.svg"}},
+  "_links": {
+    "transmitter": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 80, "y1": 300, "x2": 170, "y2": 390, "rot": 0}}}},
+    "antenna": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 225, "y1": 300, "x2": 315, "y2": 390, "rot": 0}}}},
+    "free_space": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 370, "y1": 300, "x2": 460, "y2": 390, "rot": 0}}}},
+    "atmosphere": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 515, "y1": 300, "x2": 605, "y2": 390, "rot": 0}}}},
+    "receiver": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 660, "y1": 300, "x2": 750, "y2": 390, "rot": 0}}}},
+    "demodulator": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 805, "y1": 300, "x2": 895, "y2": 390, "rot": 0}}}},
+    "s1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s5": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+"""
+Radio link from one satellite to one ground station: all parts except the satellite antenna.
+
+The orbit gives the direction and the distance. The upper row is the link budget, from the
+transmitter to the link margin. Every satellite of a constellation uses this same model.
+"""
+partial component RadioLinkBase
+  "Usable link: 1 yes, 0 no"
+  usable = RealOutput() {^usable}
+  orbit = SatelliteOrbit(altitude_km = altitude_km, inclination_deg = inclination_deg, raan_deg = raan_deg,
+                         anomaly_deg = anomaly_deg, epoch = epoch) {^orbit}
+  station = GroundStation(latitude_deg = latitude_deg, longitude_deg = longitude_deg) {^station}
+  transmitter = Transmitter(power = transmit_power) {^transmitter}
+  free_space = FreeSpacePath(frequency_ghz = frequency_ghz) {^free_space}
+  atmosphere = Atmosphere() {^atmosphere}
+  receiver = GroundReceiver(gt_zenith_db = gt_zenith_db) {^receiver}
+  demodulator = Demodulator(data_rate_mbps = data_rate_mbps) {^demodulator}
+  recorder = ContactRecorder(required_margin_db = required_margin_db, min_elevation_deg = min_elevation_deg,
+                             data_rate_mbps = data_rate_mbps) {^recorder}
+
+  "Orbit altitude [km]"
+  parameter altitude_km::Real = 550.0
+  "Orbit inclination [deg]"
+  parameter inclination_deg::Real = 25.0
+  "Right ascension of the ascending node at the start [deg]"
+  parameter raan_deg::Real = 0.0
+  "Angle from the ascending node to the satellite at the start [deg]"
+  parameter anomaly_deg::Real = 0.0
+  "Start time, Julian date (UTC)"
+  parameter epoch::Real = 2461041.5
+  "Station latitude, north positive [deg]"
+  parameter latitude_deg::Real = 21.3
+  "Station longitude, east positive [deg]"
+  parameter longitude_deg::Real = -157.9
+  "Transmitter output power [W]"
+  parameter transmit_power::Power = 10.0
+  "Carrier frequency [GHz]"
+  parameter frequency_ghz::Real = 8.2
+  "Information data rate [Mbit/s]"
+  parameter data_rate_mbps::Real = 50.0
+  "G/T of the ground station, straight up [dB/K]"
+  parameter gt_zenith_db::Real = 23.66
+  "Margin that the mission needs [dB]"
+  parameter required_margin_db::Real = 3.0
+  "Lowest elevation that the station uses [deg]"
+  parameter min_elevation_deg::Real = 5.0
+relations
+  connect(orbit.x, station.x) {^g1}
+  connect(orbit.y, station.y) {^g2}
+  connect(orbit.z, station.z) {^g3}
+  connect(station.range, free_space.range) {^e1}
+  connect(station.elevation, atmosphere.elevation) {^e2}
+  connect(station.elevation, receiver.elevation) {^e3}
+  connect(station.elevation, recorder.elevation) {^e4}
+  connect(free_space.signal_out, atmosphere.signal_in) {^s3}
+  connect(atmosphere.signal_out, receiver.signal_in) {^s4}
+  connect(receiver.cn0, demodulator.cn0) {^s5}
+  connect(demodulator.margin, recorder.margin) {^s6}
+  connect(recorder.usable, usable) {^s7}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLink.svg"}},
+  "_links": {
+    "orbit": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 20, "y1": 560, "x2": 110, "y2": 650, "rot": 0}}}},
+    "station": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 177, "y1": 560, "x2": 267, "y2": 650, "rot": 0}}}},
+    "transmitter": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 20, "y1": 200, "x2": 110, "y2": 290, "rot": 0}}}},
+    "free_space": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 294, "y1": 200, "x2": 384, "y2": 290, "rot": 0}}}},
+    "atmosphere": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 431, "y1": 200, "x2": 521, "y2": 290, "rot": 0}}}},
+    "receiver": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 568, "y1": 200, "x2": 658, "y2": 290, "rot": 0}}}},
+    "demodulator": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 705, "y1": 200, "x2": 795, "y2": 290, "rot": 0}}}},
+    "recorder": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 842, "y1": 200, "x2": 932, "y2": 290, "rot": 0}}}},
+    "usable": {"Dyad": {"placement": {"icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550}, "diagram": {"iconName": "default", "x1": 975, "y1": 232.5, "x2": 1000, "y2": 257.5, "rot": 0}}}},
+    "g1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "g2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "g3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s4": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s5": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s6": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "e1": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 339.0, "y": 605.0}], "E": 2}], "renderStyle": "standard"}},
+    "e2": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 476.0, "y": 627.5}], "E": 2}], "renderStyle": "standard"}},
+    "e3": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 613.0, "y": 627.5}], "E": 2}], "renderStyle": "standard"}},
+    "e4": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 887.0, "y": 627.5}], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+"""
+Radio link from a satellite with a simple patch antenna. This is the starting design.
+
+To try another antenna, replace `PatchAntenna` with a part that extends `SatelliteAntenna`.
+"""
+component SatelliteGroundLink
+  extends RadioLinkBase()
+  antenna = PatchAntenna() {^antenna}
+relations
+  connect(transmitter.signal_out, antenna.signal_in) {^s1}
+  connect(antenna.signal_out, free_space.signal_in) {^s2}
+  connect(station.off_nadir, antenna.off_nadir) {^e0}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLink.svg"}},
+  "_links": {
+    "antenna": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 157, "y1": 200, "x2": 247, "y2": 290, "rot": 0}}}},
+    "s1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "e0": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 281, "y": 582.5}, {"x": 281, "y": 430}, {"x": 202.0, "y": 430}], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+"""
+The same radio link with an Earth-coverage antenna: the pattern that NASA published for JPSS-1.
+Only the antenna is different. The three antenna connections are the same in each link, because
+the partial antenna cannot be in `RadioLinkBase`.
+"""
+component SatelliteGroundLinkEarthCoverage
+  extends RadioLinkBase()
+  antenna = JPSS1Antenna() {^antenna}
+relations
+  connect(transmitter.signal_out, antenna.signal_in) {^s1}
+  connect(antenna.signal_out, free_space.signal_in) {^s2}
+  connect(station.off_nadir, antenna.off_nadir) {^e0}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLinkEarthCoverage.svg"}},
+  "_links": {
+    "antenna": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 157, "y1": 200, "x2": 247, "y2": 290, "rot": 0}}}},
+    "s1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "e0": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 281, "y": 582.5}, {"x": 281, "y": 430}, {"x": 202.0, "y": 430}], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+"""
+The JPSS-1 X-band broadcast, as received at NASA Goddard in September 2018. The values are from
+the public JPSS-1 radio interface document (470-REF-00184) and the NASA commissioning report.
+The start time and orbit give the pass of 13 September 2018, 18:00 UTC, with a highest
+elevation of 84 degrees.
+"""
+component JPSS1GroundLink
+  extends RadioLinkBase(altitude_km = 824, inclination_deg = 98.7, raan_deg = 195.57, anomaly_deg = 14.93,
+                        latitude_deg = 38.99, longitude_deg = -76.85,
+                        epoch = 2458375.25, transmit_power = 7.8, frequency_ghz = 7.812,
+                        data_rate_mbps = 13.1176, required_margin_db = 0)
+  antenna = JPSS1Antenna() {^antenna}
+relations
+  connect(transmitter.signal_out, antenna.signal_in) {^s1}
+  connect(antenna.signal_out, free_space.signal_in) {^s2}
+  connect(station.off_nadir, antenna.off_nadir) {^e0}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLinkEarthCoverage.svg"}},
+  "_links": {
+    "antenna": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 157, "y1": 200, "x2": 247, "y2": 290, "rot": 0}}}},
+    "s1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "s2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "e0": {"Dyad": {"edges": [{"S": 1, "M": [{"x": 281, "y": 582.5}, {"x": 281, "y": 430}, {"x": 202.0, "y": 430}], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+
+"""
+Adds the contacts of all satellites and the time when no satellite has a usable link.
+"""
+component ConstellationCoverage
+  structural parameter N::Integer = 4
+  "Usable link of each satellite: 1 yes, 0 no"
+  usable = [RealInput() for i in 1:N] {^usable}
+  "Number of satellites with a usable link"
+  variable in_contact::Real
+  "Total time with no usable link [s]"
+  variable outage_time::Real
+relations
+  initial outage_time = 0
+  in_contact = sum(usable)
+  der(outage_time) = ifelse(in_contact < 0.5, 1.0, 0.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/ConstellationCoverage.svg"}},
+  "_links": {
+    "usable": {"Dyad": {"placement": {"icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550}}}}
+  }
+}
+end
+
+"""
+A full constellation: N copies of the same radio link in a Walker pattern, and one station.
+
+The orbit planes are at equal distances around the equator. Each plane has N/planes
+satellites. `phasing` is the Walker number F: the satellites in the next plane are
+360 F/N degrees farther along the orbit.
+
+This model checks the fast search in one simulation (`test/runtests.jl`).
+"""
+component Constellation
+  "Number of satellites"
+  structural parameter N::Integer = 18
+  satellites = [SatelliteGroundLinkEarthCoverage(
+    altitude_km = altitude_km, inclination_deg = inclination_deg,
+    raan_deg = 360 / planes * floor((i - 1) * planes / N),
+    anomaly_deg = 360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)) for i in 1:N] {^satellites}
+  coverage = ConstellationCoverage(N = N) {^coverage}
+  "Number of orbit planes"
+  parameter planes::Real = 3
+  "Walker phasing number F"
+  parameter phasing::Real = 0
+  "Orbit altitude [km]"
+  parameter altitude_km::Real = 550.0
+  "Orbit inclination [deg]"
+  parameter inclination_deg::Real = 25.0
+relations
+  for i in 1:N
+    connect(satellites[i].usable, coverage.usable[i]) {^w1}
+  end
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Constellation.svg"}},
+  "_links": {
+    "satellites": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 200, "y1": 300, "x2": 350, "y2": 450, "rot": 0}}}},
+    "coverage": {"Dyad": {"placement": {"diagram": {"iconName": "default", "x1": 550, "y1": 300, "x2": 700, "y2": 450, "rot": 0}}}},
+    "w1": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end
+

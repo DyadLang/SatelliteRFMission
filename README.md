@@ -1,0 +1,150 @@
+# SatelliteRFMission
+
+A satellite radio link in Dyad, checked against public NASA data, and the constellation that a mission needs with it.
+
+**The question:** a ground station in Hawaii needs data from a constellation, with no outage longer than 10 minutes. How many satellites are necessary, and how does the satellite antenna change the answer?
+
+| Satellite antenna, 10 W | Usable from | Smallest constellation found | If the link level is 3 dB lower / higher |
+|---|---|---|---|
+| Patch | 22° elevation | 21 (3 planes × 7, at 25.7° inclination) | 27 / 20 |
+| Earth coverage: a measured pattern that NASA published | 10° elevation | 18 (3 planes × 6, at 23° inclination) | 20 / 15 |
+
+The Earth-coverage antenna needs 3 to 9 fewer satellites for each outage limit from 5 to 20 minutes. This uses its mean gain. With the lowest gain that was measured around the antenna, it needs 20 satellites, and the advantage almost disappears. [The larger trade space](#the-larger-trade-space) shows where the advantage is clear.
+
+Also, its margin is small when the satellite is high above the station. In heavy rain (25 mm/h) with a link level 3 dB lower, it does not work at all, and the patch antenna still works with 36 satellites.
+
+The patch result is close to the limit: 21 satellites have a longest outage of 9.97 minutes. The link is up for a part of the time only: "no outage longer than 10 minutes" is not continuous contact.
+
+## Start
+
+You need Dyad 3.6. In Dyad Studio, open this folder and run the analysis `MissionExplorer`. A page opens in a tab: change the antenna or move a slider, and see the number of satellites. The first run in a session compiles the models and can take a few minutes. After that, an answer takes one or two seconds.
+
+In Julia:
+
+```julia
+using SatelliteRFMission
+link = compile_link(SatelliteGroundLink)
+size_mission(link).constellation                        # 21 satellites
+size_mission(link; transmit_power = 20).constellation   # a stronger transmitter
+```
+
+## How the model was built
+
+`SatelliteGroundLink` is one radio link, with one part for each line of a link budget:
+
+transmitter → antenna → free space → atmosphere → receiver → demodulator → contact recorder
+
+Each part has one short equation. The values come from public documents, not from the recorded signals:
+
+| Part | Equation or method | Source of the values for the validation |
+|---|---|---|
+| `SatelliteOrbit` | SatelliteToolbox.jl, two-body orbit with J2 | Published altitude and inclination. The node and the start angle are fitted to the recorded elevation |
+| `GroundStation` | Distance and angles from the two positions | Position of NASA Goddard |
+| `Transmitter` | 10 log10(power) − circuit loss | Interface document of each satellite |
+| `JPSS1Antenna` | Table of gain against the angle from nadir | Measured pattern in the NASA reports. Mean of two cuts |
+| `FreeSpacePath` | 20 log10(4π × distance × frequency / c) | Interface document (frequency) |
+| `Atmosphere` | Loss straight up / sin(elevation) | The published loss at 5° elevation |
+| `GroundReceiver` | Signal + G/T − fixed losses + 228.6 dB | Receiver requirement, or the G/T that NASA measured |
+| `Demodulator` | C/N0 − 10 log10(data rate) − required Eb/N0 − implementation loss | Interface document |
+
+The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W and 550 km. These values, and the patch antenna, are our example. Every satellite of a constellation uses this same model. To try another antenna, replace `PatchAntenna` with `JPSS1Antenna`, or write a part that extends `SatelliteAntenna`.
+
+| File | Content |
+|---|---|
+| `dyad/geometry.dyad` | Orbit and ground station |
+| `dyad/radio.dyad` | Transmitter, antennas, losses, receiver, demodulator, contact recorder, rain |
+| `dyad/system.dyad` | `LinkBudget`, the complete links, and `Constellation` |
+| `dyad/analyses.dyad` | `OneDay` and `MissionExplorer` |
+| `dyad/tests.dyad` | Published link budgets and hand calculations |
+| `src/mission/` | Constellation search and the comparison with measured passes |
+| `src/explorer/` | The explorer page |
+
+## How the model was validated
+
+The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, from three satellites, and four published link budgets. We read the passes from plots in public reports. The steps are:
+
+1. **Calculation.** The model gives the margins of the published budgets: JPSS-1 at 5°, and Aqua at 5°, 71° and 90°. The largest difference is 0.06 dB. The gain and most losses are inputs here, so this checks the calculation only.
+2. **Geometry.** We fit the node and the start angle of the orbit to the recorded elevation of each pass. The remaining difference is 0.05° to 0.19° RMS.
+3. **Shape of the signal.** The recorded signal has no calibrated level. We move each curve up or down once and change nothing else. The shape is then a prediction.
+4. **Absolute level.** For seven passes, NASA also gives Eb/N0 at the weakest point. This sets the level of the recording, and we compare it with the model above 20° elevation.
+5. **Control.** We repeat step 3 with the same gain in all directions, and with other measured antenna patterns.
+
+| Satellite, pass | Highest elevation | Shape error (dB RMS) | Same gain in all directions (dB RMS) | Level error (dB)* |
+|---|---|---|---|---|
+| JPSS-1, 2018-09-13 | 84° | 1.7 | 4.0 | +0.4 / −0.2 |
+| JPSS-1, 2018-09-18 | 74° | 1.3 | 3.6 | −1.1 / −2.0 |
+| JPSS-1, 2018-09-23 | 85° | 2.0 | 3.7 | +0.2 / +0.2 |
+| JPSS-1, 2018-09-28 | 56° | 1.8 | 4.1 | +1.1 / −0.1 |
+| Suomi NPP, 2011-11-22 | 66° | 2.2 | 3.9 | +1.4 / −1.6 |
+| Suomi NPP, 2011-12-01 | 65° | 1.4 | 3.6 | −3.2 / −4.8 |
+| Suomi NPP, 2011-12-02 | 85° | 1.5 | 4.0 | −2.1 / −3.2 |
+| Aqua, 2011-11-26 | 58° | 1.9 | 3.4 | no data |
+| JPSS-1, 2018-03-11 | 10° | 0.9 | 0.9 | no data |
+| Suomi NPP, 2011-11-10 | 9° | 1.2 | 1.2 | no data |
+
+\* Model minus measurement. The first value sets the level at the weakest point of the recording, and the second at the strongest point.
+
+**What this proves**
+
+- The antenna pattern explains the shape of the signal in all eight high passes, for three satellites.
+- On average, the absolute level is 0.5 to 1.7 dB too low. One pass is up to 4.8 dB too low. This is a rough check: it uses one NASA value for each pass, and the 2.5 dB implementation loss of the published budget.
+- The two low passes prove nothing about the antenna, because the angle at the satellite almost does not change.
+
+**What it does not prove**
+
+- The short, deep decreases of the signal are not in the model. At the weakest point of the four JPSS-1 passes of September 2018, the model is 2.9 to 7.6 dB too high. NASA relates some fast changes to multipath.
+- No data checks the patch antenna or the number of satellites. The number is a prediction.
+
+**About the antenna pattern.** NASA prints the same pattern plot for Suomi NPP (2011) and for JPSS-1 (2018). The JPSS-1 interface document has a different range near nadir: 1.3 to 2.9 dBi, against −5.5 dBi in the plot. The plot is probably the Suomi NPP antenna. With the middle of the JPSS-1 range, the shape error of the four JPSS-1 passes of September 2018 is 1.2 to 1.8 dB, which is almost the same. The mission result also stays similar: 14 satellites at 700 km and 20 W, and 18 at 550 km and 10 W. With the Aqua pattern, the numbers are 12 and 18.
+
+**Why this data is applicable to the mission.** The mission uses the same Dyad parts and the same frequency band (8.2 GHz against 7.8 and 8.2 GHz). The angles at the satellite are also similar: 0 to 67° at 550 km, and the pattern covers 0 to 68°. A level error changes both antennas by the same amount, so the page shows the result for a level that is 3 dB lower and 3 dB higher.
+
+**Contact times.** An independent orbit code (SGP4) gives the same longest outage within the 5 second step. Contacts of 3 minutes or more start and end within 6 seconds. Short contacts near the lowest usable elevation differ by up to 15 seconds, and 3 of 652 are in one code only.
+
+## How the number of satellites is found
+
+1. The Dyad link flies one pass straight over the station. This gives the margin at each elevation.
+2. The elevations with enough margin are the usable ones.
+3. A search tries Walker constellations from few to many satellites, with 1 to 6 planes, all phasings, and inclinations in steps of 1°.
+4. Layouts near the limit are searched again in steps of 0.1°. The answer must hold for 30 days. The search also reports smaller constellations that miss the limit by less than half a minute.
+5. The tests run the full Dyad model for every satellite of the answer. The longest outage is the same as in the search, within the time step.
+
+The result is the smallest constellation found in this search. It is not a proven minimum. The study is for one station: a second station can also decrease the outage.
+
+## The larger trade space
+
+The antenna, the altitude and the power change the answer together. All values are satellites for a 10-minute limit in clear sky:
+
+| Orbit and power | Patch of the model | Best patch | Earth coverage, mean gain | Earth coverage, lowest measured gain |
+|---|---|---|---|---|
+| 550 km, 10 W | 21 | 21 | 18 | 20 |
+| 550 km, 20 W | 20 | 18 | 15 | 18 |
+| 700 km, 10 W | 21 | 21 | 15 | 18 |
+| 700 km, 20 W | 20 | 18 | 12 | 15 |
+| 800 km, 20 W | 20 | 18 | 12 | 14 |
+
+"Best patch" is the best of six realistic patterns (cos^n, n from 0.5 to 4). Use it for a fair comparison.
+
+- **No single change in this table saves more than 3 satellites.** The antenna, 700 km and 20 W together change 21 satellites to 12 or 15.
+- **A higher orbit does not help the patch.** It needs 21 satellites with 10 W from 550 to 1000 km.
+- **The reserve has a limit.** At 700 km and 20 W, with both links 6 dB weaker: 18 against 24. With 8 dB, the Earth-coverage antenna has no answer.
+- **A higher orbit helps the Earth-coverage antenna, until its margin is gone.** With 10 W and a link 3 dB weaker, 800 km has no answer.
+- **Rain removes part of the advantage.** At 700 km and 20 W with rain of 10 mm/h: 18 against 20 for the best patch.
+- **The patch pattern is an assumption.** Other realistic patches (cos^n, n from 0.5 to 4) need 21 to 24 satellites at 550 km and 10 W.
+- The study does not include the cost of 20 W, or the fuel to remove a satellite from a 700 km orbit.
+
+`scripts/explore_tradespace.jl` calculates these values, but not the rain values, which need the rain part in the link.
+
+## What the model leaves out
+
+Interference, terrain, multipath, antenna pointing errors, orbit corrections, spare satellites, frequency limits, and power limits in eclipse. `RainLoss` includes the loss and the noise from rain. It is a simple estimate with constant rain, and it is not in the default link. The noise effect depends on the noise temperature of the station (150 K is our estimate for a 3 m antenna).
+
+## Tests
+
+```bash
+julia +dyad-3.6.0 --project -e 'using Pkg; Pkg.test()'
+```
+
+Run one group with `Pkg.test(test_args = ["budgets"])`. The groups are `budgets`, `passes`, `mission` and `explorer`.
+
+The data sources are in `data/README.md`.

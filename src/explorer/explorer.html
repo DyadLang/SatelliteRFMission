@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF mission explorer</title>
+<style>
+:root { color-scheme: light; --bg:#fff; --ink:#17152b; --ink2:#5d5b70; --line:#e3e3ee; --sea:#f3f5fd; --land:#c9cfe6;
+  --now:#372cd5; --other:#d9591f; --bad:#c62f30; --shade:#e9e9f6; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#14131f; --ink:#efeffa; --ink2:#a9a8be;
+  --line:#34334a; --sea:#1c1b2b; --land:#45466a; --now:#8d86ff; --other:#e8763f; --bad:#ff7b7b; --shade:#2a2940; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:14px 20px; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; }
+main { max-width:1180px; margin:auto; }
+header { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 22px; min-height:58px; }
+h1 { font-size:40px; font-weight:600; margin:0; line-height:1.2; } h1.bad { color:var(--bad); }
+h2 { font-size:13px; margin:0 0 4px; }
+.sub { color:var(--ink2); }
+.top { display:grid; grid-template-columns:300px 1fr; gap:26px; margin-top:8px; }
+.charts { display:grid; grid-template-columns:1fr 1fr; gap:26px; margin-top:16px; }
+@media (max-width:760px) { .top, .charts { grid-template-columns:1fr; } }
+fieldset { border:0; padding:0; margin:0 0 10px; display:flex; } legend { font-weight:600; padding:0; margin-bottom:5px; }
+fieldset label { flex:1; } fieldset input { position:absolute; opacity:0; }
+fieldset span { display:block; text-align:center; padding:7px 4px; border:1px solid var(--line); cursor:pointer; }
+fieldset input:checked + span { background:var(--now); color:var(--bg); border-color:var(--now); } fieldset input:focus-visible + span { outline:2px solid var(--ink); }
+.control { display:grid; grid-template-columns:1fr auto; margin-top:7px; } .control output { font-variant-numeric:tabular-nums; font-weight:600; }
+.control input { grid-column:1 / 3; width:100%; margin:2px 0; accent-color:var(--now); }
+button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:4px 10px; cursor:pointer; margin-top:10px; }
+canvas { display:block; width:100%; border-radius:4px; }
+svg { display:block; width:100%; height:210px; } svg text { fill:var(--ink2); font-size:11px; }
+.legend { display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink2); font-size:12px; min-height:18px; }
+.legend i { display:inline-block; width:16px; border-top:2px solid; margin-right:5px; vertical-align:middle; }
+#strip { height:18px; margin-top:8px; cursor:pointer; } .row { display:flex; justify-content:space-between; }
+.busy h1, .busy .charts { opacity:.5; }
+#tip { position:absolute; pointer-events:none; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:4px 8px; font-size:12px; white-space:nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1 id="count" aria-live="polite">Calculating…</h1><span class="sub" id="detail"></span><span class="sub" id="range"></span></header>
+  <div class="top">
+    <div><fieldset id="antennas"><legend>Satellite antenna</legend></fieldset><div id="controls"></div><button id="reset">Back to the model values</button></div>
+    <div>
+      <canvas id="map" role="img" aria-label="Map with the satellites and the area where the link to the station is usable"></canvas>
+      <canvas id="strip" role="img" aria-label="Time with and without a usable link in the first day"></canvas>
+      <div class="row sub"><span id="clock"></span><span id="contact"></span></div>
+    </div>
+  </div>
+  <div class="charts">
+    <div><h2>Link margin at each elevation (dB)</h2><div class="legend" id="legend1"></div><svg id="margin" role="img" aria-label="Link margin against elevation"></svg></div>
+    <div><h2>Satellites for each transmitter power</h2><div class="legend" id="legend2"></div><svg id="trade" role="img" aria-label="Number of satellites against transmitter power"></svg></div>
+  </div>
+  <p class="sub" id="note"></p>
+</main>
+<div id="tip" hidden></div>
+<script>
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue('--' + v).trim();
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const svg = (tag, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+const rad = Math.PI / 180, RE = 6378.137, E2 = 0.00669437999014, DAY = 86400;
+let setup, coast, now, start, trade, link = 1, inputs = {}, running = false, again = false, time = 0, covered;
+
+const show = (s, v) => +(+v).toFixed(1) + (s.unit ? ' ' + s.unit : '');
+// Only values that the user moved are sent, so the rest stay exactly as the Dyad model has them.
+const query = () => ['link=' + link, ...setup.sliders.filter(s => s.moved).map(s => s.field + '=' + inputs[s.field].input.value)].join('&');
+function build() {
+  setup.antennas.forEach((name, k) => {
+    const input = el('input', { type: 'radio', name: 'antenna', checked: k === 0, onchange: () => { link = k + 1; ask(); } });
+    $('antennas').append(el('label', {}, input, el('span', { textContent: name })));
+  });
+  for (const s of setup.sliders) {
+    const out = el('output', { textContent: show(s, s.value) }), input = el('input', { type: 'range', min: s.min, max: s.max, step: s.step, value: s.value, id: s.field });
+    input.oninput = () => { out.textContent = show(s, input.value); s.moved = true; ask(); };
+    inputs[s.field] = { input, out };
+    $('controls').append(el('div', { className: 'control' }, el('label', { htmlFor: s.field, textContent: s.label }), out, input));
+  }
+  $('reset').onclick = () => {
+    for (const s of setup.sliders) { inputs[s.field].input.value = s.value; inputs[s.field].out.textContent = show(s, s.value); s.moved = false; }
+    document.querySelector('[name=antenna]').checked = true; link = 1; ask();
+  };
+}
+const get = async path => { const r = await fetch(path); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+
+// One request at a time. The count comes first, then the range and the power trade.
+async function ask() {
+  if (running) { again = true; return; }
+  running = true; let slow;
+  try {
+    do {
+      again = false; clearTimeout(slow); slow = setTimeout(() => document.body.classList.add('busy'), 500); const q = query(), key = q.replace(/link=\d/, '');
+      now = await get('/size?' + q); start ??= now; $('range').textContent = ''; draw();
+      document.body.classList.remove('busy'); clearTimeout(slow);
+      if (!again) { const r = await get('/range?' + q); if (!again) showRange(r); }
+      if (!again && trade?.key !== key) { trade = null; drawTrade(); const t = await get('/trade?' + q); t.key = key; if (!again) { trade = t; drawTrade(); } }
+    } while (again);
+  } catch (e) {
+    $('count').textContent = 'No result'; $('count').className = 'bad'; $('detail').textContent = '';
+    $('note').textContent = e instanceof TypeError ? 'The analysis has stopped. Run MissionExplorer again in Dyad Studio.' : 'The simulation failed: ' + e.message;
+  } finally { clearTimeout(slow); document.body.classList.remove('busy'); running = false; }
+}
+
+const limit = () => +inputs.max_outage_min.input.value;
+function draw() {
+  const f = now.fleet;
+  $('count').className = f ? '' : 'bad';
+  $('count').textContent = f ? f.satellites + ' satellites' : 'Not possible';
+  $('detail').textContent = f ? `${f.planes} ${f.planes > 1 ? 'planes' : 'plane'} × ${f.satellites / f.planes} at ${f.inclination_deg}°, longest outage ${f.longest_outage_min.toFixed(1)} min`
+    : now.usable.length ? 'More than 80 satellites are necessary.' : 'The margin is too low at every elevation.';
+  $('note').textContent = (now.near.length ? now.near.map(q => `${q.satellites} satellites miss the limit by a small amount: ${q.longest_outage_min.toFixed(2)} min.`).join(' ') + ' ' : '') + 'Smallest constellation found in a search of Walker layouts, checked for 30 days. It is not a proven minimum.';
+  covered = f && coverage(f);
+  if (f) $('detail').textContent += `, link up ${(100 * covered.filter(n => n).length / covered.length).toFixed(0)} % of the first day`;
+  drawMargin(); drawTrade(); drawStrip(); size();
+}
+function showRange([low, high]) {
+  if (low == null && high == null) return;
+  const word = n => n ?? 'not possible';
+  $('range').textContent = `If the real link level is 3 dB lower: ${word(low)}. If it is 3 dB higher: ${word(high)}.`;
+}
+
+// --- Satellites: circular orbits with the node drift and mean motion from the Dyad model ---
+const station = () => { const la = setup.latitude * rad, lo = setup.longitude * rad, n = RE / Math.sqrt(1 - E2 * Math.sin(la) ** 2);
+  return { p: [n * Math.cos(la) * Math.cos(lo), n * Math.cos(la) * Math.sin(lo), n * (1 - E2) * Math.sin(la)], up: [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)] }; };
+function position(f, k, t) {
+  const O = f.node[k] * rad + (f.node_rate - f.earth_rate) * t - setup.epoch_gmst, u = f.angle[k] * rad + f.angle_rate * t, i = f.inclination_deg * rad, a = RE + f.altitude_km;
+  const co = Math.cos(O), so = Math.sin(O), cu = Math.cos(u), su = Math.sin(u);
+  return [a * (co * cu - so * su * Math.cos(i)), a * (so * cu + co * su * Math.cos(i)), a * su * Math.sin(i)];
+}
+function elevation(r, g) { const d = r.map((x, j) => x - g.p[j]); return Math.asin((d[0] * g.up[0] + d[1] * g.up[1] + d[2] * g.up[2]) / Math.hypot(...d)) / rad; }
+const isUsable = e => now.usable.some(([a, b]) => e >= a && e <= b);
+function coverage(f) {
+  const g = station(), out = [];
+  for (let t = 0; t < DAY; t += 30) { let n = 0; for (let k = 0; k < f.satellites; k++) if (isUsable(elevation(position(f, k, t), g))) n++; out.push(n); }
+  return out;
+}
+
+// --- Map ---
+let W = 0, H = 0;
+const X = lon => (((lon - setup.longitude + 180) % 360 + 360) % 360) / 360 * W, Y = lat => (80 - lat) / 160 * H;
+function size() {
+  const c = $('map'), d = devicePixelRatio || 1; W = c.clientWidth; H = Math.round(W * 0.47); c.style.height = H + 'px';
+  c.width = W * d; c.height = H * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); drawStrip();
+}
+function drawMap() {
+  if (!now || !W) return;
+  const x = $('map').getContext('2d'), f = now.fleet; x.fillStyle = css('sea'); x.fillRect(0, 0, W, H);
+  x.strokeStyle = css('land'); x.lineWidth = 1.2; x.beginPath();
+  for (const l of coast) for (let k = 0, last; k < l.length; k += 2) { const px = X(l[k]), py = Y(l[k + 1]); (k && Math.abs(px - last) < W / 2) ? x.lineTo(px, py) : x.moveTo(px, py); last = px; }
+  x.stroke();
+  const h = f ? f.altitude_km : +inputs.altitude_km.input.value, la = setup.latitude * rad, c = css('now');
+  // Area where a satellite has a usable link: one ring for each edge of the usable elevations
+  x.fillStyle = c; x.globalAlpha = .16; x.beginPath();
+  for (const [a, b] of now.usable) for (const e of [a, b]) {
+    if (e > 89) continue; const psi = Math.acos(RE / (RE + h) * Math.cos(e * rad)) - e * rad;
+    for (let k = 0; k <= 72; k++) { const q = k * 5 * rad, lat = Math.asin(Math.sin(la) * Math.cos(psi) + Math.cos(la) * Math.sin(psi) * Math.cos(q)),
+      dl = Math.atan2(Math.sin(q) * Math.sin(psi) * Math.cos(la), Math.cos(psi) - Math.sin(la) * Math.sin(lat)), px = W / 2 + dl / (2 * Math.PI) * W, py = Y(lat / rad);
+      k ? x.lineTo(px, py) : x.moveTo(px, py); } x.closePath();
+  }
+  x.fill('evenodd'); x.globalAlpha = 1;
+  const sx = W / 2, sy = Y(setup.latitude); let n = 0;
+  if (f) { const g = station();
+    for (let k = 0; k < f.satellites; k++) {
+      const r = position(f, k, time), px = X(Math.atan2(r[1], r[0]) / rad), py = Y(Math.asin(r[2] / (RE + f.altitude_km)) / rad), ok = isUsable(elevation(r, g));
+      if (ok) { n++; x.strokeStyle = c; x.lineWidth = 2; x.beginPath(); x.moveTo(sx, sy); x.lineTo(px, py); x.stroke(); }
+      x.beginPath(); x.arc(px, py, ok ? 5.5 : 4, 0, 7); x.fillStyle = ok ? c : css('ink2'); x.fill();
+    } }
+  x.fillStyle = css('ink'); x.beginPath(); x.moveTo(sx, sy - 7); x.lineTo(sx + 6, sy + 5); x.lineTo(sx - 6, sy + 5); x.fill();
+  x.font = '12px system-ui'; x.fillText('station', sx + 9, sy + 16);
+  const m = Math.floor(time / 60); $('clock').textContent = `Day 1, ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}. Click the bar to go to a time.`;
+  $('contact').textContent = f ? (n ? n + (n > 1 ? ' satellites' : ' satellite') + ' in contact' : 'No link') : '';
+}
+function drawStrip() {
+  const c = $('strip'), d = devicePixelRatio || 1, w = c.clientWidth; c.width = w * d; c.height = 18 * d; const x = c.getContext('2d'); x.scale(d, d);
+  x.fillStyle = css('shade'); x.fillRect(0, 0, w, 18); if (!covered) return;
+  x.fillStyle = css('now'); covered.forEach((n, k) => n && x.fillRect(k / covered.length * w, 0, w / covered.length + .4, 18));
+  x.fillStyle = css('ink'); x.fillRect(time / DAY * w - 1, 0, 2.5, 18);
+}
+$('strip').onclick = e => { const b = $('strip').getBoundingClientRect(); time = (e.clientX - b.left) / b.width * DAY; };
+let last = performance.now(); const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(t) { const dt = Math.min(t - last, 100); last = t; if (!still) time = (time + dt / 1000 * 150) % DAY; if (now) { drawMap(); drawStrip(); } requestAnimationFrame(tick); }
+
+// --- Charts ---
+const L = 40, R = 12, T = 10, B = 32, CH = 210;
+function frame(s, x0, x1, xs, y0, y1, ys, label) {
+  const w = s.clientWidth; s.replaceChildren(); s.setAttribute('viewBox', `0 0 ${w} ${CH}`);
+  const x = v => L + (v - x0) / (x1 - x0) * (w - L - R), y = v => T + (y1 - v) / (y1 - y0) * (CH - T - B);
+  for (const v of ys) s.append(svg('line', { x1: L, x2: w - R, y1: y(v), y2: y(v), stroke: css('line') }), svg('text', { x: L - 7, y: y(v) + 4, 'text-anchor': 'end' }, v));
+  for (const v of xs) s.append(svg('text', { x: x(v), y: CH - 16, 'text-anchor': 'middle' }, v)); s.append(svg('text', { x: (L + w - R) / 2, y: CH - 2, 'text-anchor': 'middle' }, label));
+  return { x, y, w };
+}
+const steps = (a, b, d) => { const o = []; for (let v = Math.ceil(a / d) * d; v <= b + 1e-9; v += d) o.push(v); return o; };
+const line = (color, text, dash) => { const i = el('i'); i.style.color = css(color); if (dash) i.style.borderTopStyle = 'dashed'; return el('span', {}, i, text); };
+function drawMargin() {
+  const all = [...now.margin, ...start.margin, setup.required_margin], y0 = Math.floor(Math.min(...all) / 5) * 5, y1 = Math.ceil(Math.max(...all) / 5) * 5, s = $('margin');
+  const { x, y, w } = frame(s, 0, 90, steps(0, 90, 15), y0, y1, steps(y0, y1, 5), 'Elevation (degrees)');
+  for (const [a, b] of now.usable) s.insertBefore(svg('rect', { x: x(a), width: x(b) - x(a), y: T, height: CH - T - B, fill: css('shade') }), s.firstChild);
+  const path = (d, c, wd) => s.append(svg('polyline', { points: d.elevation.map((e, k) => x(e).toFixed(1) + ',' + y(d.margin[k]).toFixed(1)).join(' '), fill: 'none', stroke: css(c), 'stroke-width': wd, 'stroke-linejoin': 'round' }));
+  s.append(svg('line', { x1: L, x2: w - R, y1: y(setup.required_margin), y2: y(setup.required_margin), stroke: css('bad'), 'stroke-dasharray': '5 4', 'stroke-width': 1.5 }));
+  path(start, 'ink2', 1.2); path(now, 'now', 2.2);
+  $('legend1').replaceChildren(line('now', 'This design'), line('ink2', 'Starting design'), line('bad', `Required: ${setup.required_margin} dB`, true), el('span', { textContent: 'Shaded: usable' }));
+  s.onpointermove = e => { const b = s.getBoundingClientRect(), v = (e.clientX - b.left - L) / (w - L - R) * 90; if (v < 0 || v > 90) return hide();
+    let k = now.elevation.findIndex(q => q >= v); if (k < 0) k = now.elevation.length - 1; tip(e, `${now.elevation[k].toFixed(0)}°: ${now.margin[k].toFixed(1)} dB`); };
+  s.onpointerleave = hide;
+}
+function drawTrade() {
+  const s = $('trade'); if (!trade) { s.replaceChildren(svg('text', { x: 20, y: 60 }, 'Calculating…')); $('legend2').replaceChildren(); return; }
+  const n = trade.counts.flat().filter(v => v != null), top = Math.max(10, Math.ceil((Math.max(...n, 1) + 4) / 10) * 10), lg = Math.log2;
+  const { x, y } = frame(s, lg(1.6), lg(50), [], 0, top, steps(0, top, top > 40 ? 20 : 10), 'Transmitter power (W)');
+  for (const p of trade.power) s.append(svg('text', { x: x(lg(p)), y: CH - 16, 'text-anchor': 'middle' }, p));
+  trade.counts.forEach((c, k) => { const color = css(k ? 'now' : 'other'), pts = c.map((v, j) => v == null ? null : [x(lg(trade.power[j])), y(v), v, trade.power[j]]).filter(Boolean);
+    s.append(svg('polyline', { points: pts.map(p => p[0] + ',' + p[1]).join(' '), fill: 'none', stroke: color, 'stroke-width': 2 }));
+    for (const p of pts) { const dot = svg('circle', { cx: p[0], cy: p[1], r: 5, fill: color, stroke: css('bg'), 'stroke-width': 2 }); s.append(dot, svg('text', { x: p[0], y: p[1] + (k ? 18 : -10), 'text-anchor': 'middle' }, p[2]));
+      dot.onpointermove = e => tip(e, `${setup.antennas[k]}, ${p[3]} W: ${p[2]} satellites`); dot.onpointerleave = hide; } });
+  $('legend2').replaceChildren(...setup.antennas.map((a, k) => line(k ? 'now' : 'other', a)), el('span', { textContent: 'No point: not possible' }));
+}
+function tip(e, text) { const t = $('tip'); t.textContent = text; t.hidden = false; t.style.left = Math.min(e.pageX + 12, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = e.pageY - 34 + 'px'; }
+const hide = () => { $('tip').hidden = true; };
+new ResizeObserver(() => { if (now) { size(); drawMargin(); drawTrade(); } }).observe($('map').parentElement);
+Promise.all([get('/setup'), get('/coastline')]).then(([s, c]) => { setup = s; coast = c; build(); requestAnimationFrame(tick); return ask(); });
+</script>
+</body>
+</html>
