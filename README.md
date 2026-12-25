@@ -17,6 +17,8 @@ The patch result is close to the limit: 21 satellites have a longest outage of 9
 
 ## Start
 
+For a tour first, download the [slides](docs/mission-deck.html) and open them in a browser.
+
 You need Dyad 3.6. In Dyad Studio, open this folder and run the analysis `MissionExplorer`. A page opens in a tab: change the antenna or move a slider, and see the number of satellites. The first run in a session compiles the models and can take a few minutes. After that, an answer takes one or two seconds.
 
 In Julia:
