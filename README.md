@@ -13,7 +13,7 @@ The Earth-coverage antenna needs 3 to 9 fewer satellites for each outage limit f
 
 Also, its margin is small when the satellite is high above the station. In heavy rain (25 mm/h) with a link level 3 dB lower, it does not work at all, and the patch antenna still works with 36 satellites.
 
-The patch result is close to the limit: 21 satellites have a longest outage of 9.97 minutes. The link is up for a part of the time only: "no outage longer than 10 minutes" is not continuous contact.
+The patch result is on the limit: 21 satellites have a longest outage of 9.97 minutes in the search and 10.08 minutes in the full Dyad model. The link is up for a part of the time only: "no outage longer than 10 minutes" is not continuous contact.
 
 ## Start
 
@@ -69,31 +69,33 @@ The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, f
 2. **Geometry.** We fit the node and the start angle of the orbit to the recorded elevation of each pass. The remaining difference is 0.05° to 0.19° RMS.
 3. **Shape of the signal.** The recorded signal has no calibrated level. We move each curve up or down once and change nothing else. The shape is then a prediction.
 4. **Absolute level.** For seven passes, NASA also gives Eb/N0 at the weakest point. This sets the level of the recording, and we compare it with the model above 20° elevation.
-5. **Control.** We repeat step 3 with the same gain in all directions, and with other measured antenna patterns.
+5. **Controls.** We repeat step 3 with the pattern of a patch antenna, with the same gain in all directions, and with other measured patterns. We also compare the recording with a flat line. An Earth-coverage antenna keeps the received level almost constant, so the flat line is the hardest comparison.
 
-| Satellite, pass | Highest elevation | Shape error (dB RMS) | Same gain in all directions (dB RMS) | Level error (dB)* |
-|---|---|---|---|---|
-| JPSS-1, 2018-09-13 | 84° | 1.7 | 4.0 | +0.4 / −0.2 |
-| JPSS-1, 2018-09-18 | 74° | 1.3 | 3.6 | −1.1 / −2.0 |
-| JPSS-1, 2018-09-23 | 85° | 2.0 | 3.7 | +0.2 / +0.2 |
-| JPSS-1, 2018-09-28 | 56° | 1.8 | 4.1 | +1.1 / −0.1 |
-| Suomi NPP, 2011-11-22 | 66° | 2.2 | 3.9 | +1.4 / −1.6 |
-| Suomi NPP, 2011-12-01 | 65° | 1.4 | 3.6 | −3.2 / −4.8 |
-| Suomi NPP, 2011-12-02 | 85° | 1.5 | 4.0 | −2.1 / −3.2 |
-| Aqua, 2011-11-26 | 58° | 1.9 | 3.4 | no data |
-| JPSS-1, 2018-03-11 | 10° | 0.9 | 0.9 | no data |
-| Suomi NPP, 2011-11-10 | 9° | 1.2 | 1.2 | no data |
+| Satellite, pass | Highest elevation | Shape error (dB RMS) | Constant signal level (dB RMS) | Patch pattern (dB RMS) | Same gain in all directions (dB RMS) | Level error (dB)* |
+|---|---|---|---|---|---|---|
+| JPSS-1, 2018-09-13 | 84° | 1.7 | 2.1 | 6.0 | 4.0 | +0.4 / −0.2 |
+| JPSS-1, 2018-09-18 | 74° | 1.3 | 2.1 | 5.5 | 3.6 | −1.1 / −2.0 |
+| JPSS-1, 2018-09-23 | 85° | 2.0 | 2.8 | 5.5 | 3.7 | +0.2 / +0.2 |
+| JPSS-1, 2018-09-28 | 56° | 1.8 | 1.9 | 5.7 | 4.1 | +1.1 / −0.1 |
+| Suomi NPP, 2011-11-22 | 66° | 2.2 | 2.3 | 5.7 | 3.9 | +1.4 / +0.5 |
+| Suomi NPP, 2011-12-01 | 65° | 1.4 | 1.9 | 5.3 | 3.6 | −3.2 / −4.3 |
+| Suomi NPP, 2011-12-02 | 85° | 1.5 | 1.7 | 6.0 | 4.0 | −2.1 / −1.4 |
+| Aqua, 2011-11-26 | 58° | 1.9 | 2.6 | 5.1 | 3.4 | no data |
+| JPSS-1, 2018-03-11 | 10° | 0.9 | 1.0 | 0.9 | 0.9 | no data |
+| Suomi NPP, 2011-11-10 | 9° | 1.2 | 1.5 | 1.2 | 1.2 | no data |
 
-\* Model minus measurement. The first value sets the level at the weakest point of the recording, and the second at the strongest point.
+\* Model minus measurement. The first value sets the level at the weakest point of the recording, and the second at the strongest point. For Suomi NPP, the difference between the two points comes from the receiver log, not from the spectrum analyzer.
 
 **What this proves**
 
-- The antenna pattern explains the shape of the signal in all eight high passes, for three satellites.
-- On average, the absolute level is 0.5 to 1.7 dB too low. One pass is up to 4.8 dB too low. This is a rough check: it uses one NASA value for each pass, and the 2.5 dB implementation loss of the published budget.
+- The eight high passes of three satellites agree with an Earth-coverage pattern (1.3 to 2.2 dB) and reject the pattern of a patch antenna (5.1 to 6.0 dB).
+- The model is better than a flat line (1.7 to 2.8 dB) in all eight passes, but the difference is small. The data does not confirm the details of the pattern.
+- On average, the absolute level is 0.5 to 1.1 dB too low. One pass is up to 4.3 dB too low. This is a rough check: it uses one NASA value for each pass, and the 2.5 dB implementation loss of the published budget.
 - The two low passes prove nothing about the antenna, because the angle at the satellite almost does not change.
 
 **What it does not prove**
 
+- Near the horizon, where a contact starts, the error is larger. From 5° to 10° elevation, the mean error on one side of a high pass is from 3.6 dB too low to 5.1 dB too high. With a link level 3 dB lower, 700 km and 20 W need 15 satellites, not 12. With 4 to 6 dB, they need 18.
 - The short, deep decreases of the signal are not in the model. At the weakest point of the four JPSS-1 passes of September 2018, the model is 2.9 to 7.6 dB too high. NASA relates some fast changes to multipath.
 - No data checks the patch antenna or the number of satellites. The number is a prediction.
 
@@ -127,7 +129,9 @@ The antenna, the altitude and the power change the answer together. All values a
 
 "Best patch" is the best of six realistic patterns (cos^n, n from 0.5 to 4). Use it for a fair comparison.
 
-- **No single change in this table saves more than 3 satellites.** The antenna, 700 km and 20 W together change 21 satellites to 12 or 15.
+- **From the first design (550 km, 10 W, patch), no single change saves more than 3 satellites.** The antenna, 700 km and 20 W together change 21 satellites to 12 or 15. At 700 km, the antenna alone saves 6 satellites with its mean gain, and 3 with its lowest gain.
+- **800 km has a smaller reserve than 700 km.** With 20 W the numbers are almost the same. With half the power and the lowest gain, 700 km needs 18 satellites and 800 km needs 36.
+- **The full Dyad model agrees.** With 700 km and 20 W, the longest outage is 9.4 minutes for 12 satellites with the mean gain, and 9.7 minutes for 15 satellites with the lowest gain.
 - **A higher orbit does not help the patch.** It needs 21 satellites with 10 W from 550 to 1000 km.
 - **The reserve has a limit.** At 700 km and 20 W, with both links 6 dB weaker: 18 against 24. With 8 dB, the Earth-coverage antenna has no answer.
 - **A higher orbit helps the Earth-coverage antenna, until its margin is gone.** With 10 W and a link 3 dB weaker, 800 km has no answer.

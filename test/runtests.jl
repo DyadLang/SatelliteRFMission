@@ -28,6 +28,12 @@ if "passes" in GROUPS
     @test all(r.elevation_rms_deg < 0.25 for (_, r) in all_passes)
     high = [r for (p, r) in all_passes if p.max_elevation_deg > 15]
     @test all(r.rms_db < 2.3 && r.constant_gain_rms_db > 1.5r.rms_db for r in high)
+    # The model is better than a flat line, and the passes reject the pattern of a patch antenna
+    @test all(r.rms_db < r.constant_level_rms_db for r in high)
+    patch(off_nadir) = 20 * log10(max(cosd(off_nadir), 1e-3))
+    @test all(compare_pass(link, p; antenna_gain = patch).rms_db > 5 for p in MEASURED_PASSES if p.max_elevation_deg > 15)
+    # Near the horizon, where the contact starts, the error is larger
+    @test all(abs(e) < 5.5 for r in high for e in r.low_elevation_error_db)
     # Absolute level, for the seven passes where NASA gives Eb/N0
     levels = [r.level_error_db for (_, r) in all_passes if r.level_error_db !== nothing]
     @test length(levels) == 7
@@ -73,6 +79,12 @@ end
         full = fly_constellation(link, m.constellation; saveat = 5.0)
         @test full.longest_outage_min ≈ m.constellation.longest_outage_min atol = 0.2
     end
+
+    # The main result: a higher orbit and more power, with the full Dyad check
+    high = (; altitude_km = 700, transmit_power = 20)
+    selected = size_mission(coverage; high...).constellation
+    @test (selected.satellites, size_mission(patch; high...).constellation.satellites) == (12, 20)
+    @test fly_constellation(coverage, selected; saveat = 5.0, transmit_power = 20).longest_outage_min < 10
 
     # One Dyad model with all 18 satellites gives the same outage too
     c = b.constellation

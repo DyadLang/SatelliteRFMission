@@ -56,9 +56,10 @@ end
 "All ten measured passes of three satellites, and the absolute level where NASA gives it."
 function run_all_passes(out, link = compile_link(JPSS1GroundLink))
     r = [(p, compare_pass(link, p)) for p in MEASURED_PASSES]
-    write_csv(joinpath(out, "all_passes.csv"), ["satellite", "pass", "max_elevation_deg", "rms_db", "constant_gain_rms_db", "elevation_rms_deg", "level_error_weakest_db", "level_error_strongest_db"],
+    write_csv(joinpath(out, "all_passes.csv"), ["satellite", "pass", "max_elevation_deg", "rms_db", "constant_gain_rms_db", "elevation_rms_deg", "level_error_weakest_db", "level_error_strongest_db", "constant_level_rms_db", "patch_pattern_rms_db", "low_elevation_rising_db", "low_elevation_setting_db"],
         [p.satellite for (p, _) in r], [p.date for (p, _) in r], [p.max_elevation_deg for (p, _) in r], [x.rms_db for (_, x) in r], [x.constant_gain_rms_db for (_, x) in r], [x.elevation_rms_deg for (_, x) in r],
-        [x.level_error_db === nothing ? "" : x.level_error_db[1] for (_, x) in r], [x.level_error_db === nothing ? "" : x.level_error_db[2] for (_, x) in r])
+        [x.level_error_db === nothing ? "" : x.level_error_db[1] for (_, x) in r], [x.level_error_db === nothing ? "" : x.level_error_db[2] for (_, x) in r],
+        [x.constant_level_rms_db for (_, x) in r], [compare_pass(link, p; antenna_gain = a -> 20 * log10(max(cosd(a), 1e-3))).rms_db for (p, _) in r], [x.low_elevation_error_db[1] for (_, x) in r], [x.low_elevation_error_db[2] for (_, x) in r])
     levels = [(p, x.level_error_db) for (p, x) in r if x.level_error_db !== nothing]
     write_csv(joinpath(out, "level_check.csv"), ["number", "satellite", "pass", "from_weakest_db", "from_strongest_db"],
         1:length(levels), [p.satellite for (p, _) in levels], [p.date for (p, _) in levels], [first(l) for (_, l) in levels], [last(l) for (_, l) in levels])

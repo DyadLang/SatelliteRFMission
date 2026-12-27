@@ -17,7 +17,8 @@ const _AQUA = (satellite = "Aqua", changes = (altitude_km = 705, inclination_deg
 
 """
 All ten recorded passes. `weakest` is the absolute signal that NASA gives for seven of them:
-Eb/N0 [dB] at the weakest point, its elevation [deg], the difference to the strongest point [dB],
+Eb/N0 [dB] at the weakest point, its elevation [deg], the difference to the strongest point in the
+receiver log [dB] (the reports also give a larger value from a spectrum analyzer for Suomi NPP),
 and the measured G/T of the station straight up [dB/K].
 """
 const MEASURED_PASSES = (
@@ -25,9 +26,9 @@ const MEASURED_PASSES = (
     (; JPSS1_PASSES[2]..., _JPSS1..., weakest = (11.5, 68.37, 10.6, 24.784)),
     (; JPSS1_PASSES[3]..., _JPSS1..., weakest = (8.0, 34.32, 11.1, 24.784)),
     (; JPSS1_PASSES[4]..., _JPSS1..., weakest = (6.6, 48.53, 13.1, 24.784)),
-    (date = "2011-11-22", start = 2455888.238384, max_elevation_deg = 66, file = "pass_snpp_2011-11-22.csv", _SNPP..., weakest = (5.0, 34.69, 15.14, 24.56)),
-    (date = "2011-12-01", start = 2455897.259988, max_elevation_deg = 65, file = "pass_snpp_2011-12-01.csv", _SNPP..., weakest = (11.7, 46.49, 12.51, 24.56)),
-    (date = "2011-12-02", start = 2455898.246984, max_elevation_deg = 85, file = "pass_snpp_2011-12-02.csv", _SNPP..., weakest = (8.6, 35.13, 12.78, 24.56)),
+    (date = "2011-11-22", start = 2455888.238384, max_elevation_deg = 66, file = "pass_snpp_2011-11-22.csv", _SNPP..., weakest = (5.0, 34.69, 13.1, 24.56)),
+    (date = "2011-12-01", start = 2455897.259988, max_elevation_deg = 65, file = "pass_snpp_2011-12-01.csv", _SNPP..., weakest = (11.7, 46.49, 12.0, 24.56)),
+    (date = "2011-12-02", start = 2455898.246984, max_elevation_deg = 85, file = "pass_snpp_2011-12-02.csv", _SNPP..., weakest = (8.6, 35.13, 11.0, 24.56)),
     (date = "2011-11-26", start = 2455891.806905, max_elevation_deg = 58, file = "pass_aqua_2011-11-26.csv", _AQUA..., weakest = nothing),
     (date = "2018-03-11", start = 2458189.174929, max_elevation_deg = 10, file = "pass_jpss1_2018-03-11.csv", _JPSS1..., weakest = nothing),
     (date = "2011-11-10", start = 2455875.717889, max_elevation_deg = 9, file = "pass_snpp_2011-11-10.csv", _SNPP..., weakest = nothing))
@@ -58,6 +59,10 @@ Fly one measured pass with the Dyad model and compare it with the NASA recording
 The orbit has two unknown values, the node and the start angle. They are fitted to the recorded
 elevation only. The signal level is then a prediction, except for one offset, because the
 recorded level is not calibrated. The result has the RMS difference over the full pass.
+`constant_level_rms_db` is the same for a flat line, a signal that does not change. An Earth-coverage
+antenna keeps the received level almost constant, so this is the hardest simple comparison.
+`low_elevation_error_db` is the mean difference, model minus measurement, from 5 to 10 degrees
+elevation, while the satellite rises and while it sets.
 
 `antenna_gain`, a function of the angle from nadir [deg], replaces the gain of the antenna in the
 link. All parts of the link add in dB, so this is the same as a link with that antenna.
@@ -100,7 +105,9 @@ function compare_pass(link::CompiledLink, pass; antenna_gain = get(pass, :antenn
     no_pattern = data.signal_db .- constant
     level = get(pass, :weakest, nothing) === nothing ? nothing :
         _level_error(data, model .- 10 * log10(1e6 * value(:data_rate_mbps)) .- link.prob.ps[link.sys.demodulator.implementation_loss_db] .- value(:gt_zenith_db), pass.weakest)
-    (; pass.date, level_error_db = level, raan_deg = mod(x[1], 360), anomaly_deg = mod(x[2], 360), data.t, data.elevation_deg, data.signal_db, model_elevation_deg = elevation(x),
+    low(range) = (k = [i for i in range if 5 <= data.elevation_deg[i] < 10]; isempty(k) ? NaN : _mean((model .+ offset .- data.signal_db)[k]))
+    (; pass.date, level_error_db = level, low_elevation_error_db = (low(1:peak-1), low(peak:length(data.t))),
+        constant_level_rms_db = _rms(data.signal_db .- _mean(data.signal_db)), raan_deg = mod(x[1], 360), anomaly_deg = mod(x[2], 360), data.t, data.elevation_deg, data.signal_db, model_elevation_deg = elevation(x),
         model_db = model .+ offset, offset_db = offset, elevation_rms_deg = elevation_rms,
         rms_db = _rms(data.signal_db .- model .- offset),
         constant_gain_rms_db = _rms(no_pattern .- _mean(no_pattern)))
