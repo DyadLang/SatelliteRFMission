@@ -150,3 +150,7 @@ julia +dyad-3.6.0 --project -e 'using Pkg; Pkg.test()'
 Run one group with `Pkg.test(test_args = ["budgets"])`. The groups are `budgets`, `passes`, `mission` and `explorer`.
 
 The data sources are in `data/README.md`.
+
+## License
+
+Available under the [JuliaHub EULA](https://juliahub.com/legal/eula).
