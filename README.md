@@ -63,7 +63,11 @@ The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W
 
 ## How the model was validated
 
-The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, from three satellites, and four published link budgets. We read the passes from plots in public reports. The steps are:
+We built the link from JPSS-1 documents, compared it with recorded JPSS-1 passes, and then used the same model for two similar satellites. Suomi NPP has almost the same link. Aqua has a different antenna and a lower orbit. All three have the same type of link as the mission: an X-band broadcast to small ground stations, with an Earth-coverage antenna. We did not tune the radio values to the recordings. The mission has a higher data rate (50 Mbit/s, not 15 Mbit/s), and no recording checks that step.
+
+**The type of model.** The orbit and the angles are three-dimensional. The radio link is a chain of gains and losses in dB, as a function of time. The antenna gain is a function of one angle, the angle from nadir. The model does not calculate the electromagnetic field.
+
+The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, and four published link budgets. We read the passes from plots in public reports. The steps are:
 
 1. **Calculation.** The model gives the margins of the published budgets: JPSS-1 at 5°, and Aqua at 5°, 71° and 90°. The largest difference is 0.06 dB. The gain and most losses are inputs here, so this checks the calculation only.
 2. **Geometry.** We fit the node and the start angle of the orbit to the recorded elevation of each pass. The remaining difference is 0.05° to 0.19° RMS.
