@@ -19,4 +19,4 @@ This is a Dyad 3.6 project. The main points:
 - `src/mission/constellation.jl`: `size_mission`, `smallest_constellation` (geometry only), `fly_constellation` (full Dyad model for each satellite).
 - `src/mission/validation.jl`: comparison with the NASA passes.
 - `src/explorer/`: the page. It has no dependencies. `spec.jl` is included before the generated code.
-- `scripts/make_runs.jl` saves the results. `scripts/check_access.py` checks them with SGP4.
+- `scripts/make_runs.jl` saves the results.

@@ -1,6 +1,5 @@
 # Save the results that the deck and the documents use. Run it from the package folder:
 #   julia +dyad-3.6.0 --project -t 8 scripts/make_runs.jl OUTPUT_FOLDER
-# Then run scripts/check_access.py for the check with an independent orbit code.
 using SatelliteRFMission
 const RFM = SatelliteRFMission
 

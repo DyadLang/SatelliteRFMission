@@ -10,3 +10,4 @@
 /.agents/
 /.claude/
 /scripts/analysis-notebook.ipynb
+/checks/

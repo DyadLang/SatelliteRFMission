@@ -1,36 +1,71 @@
 # SatelliteRFMission
 
-A satellite radio link in Dyad, checked against public NASA data, and the constellation that a mission needs with it.
+An X-band satellite downlink in Dyad: a radio link model that is validated with public NASA data, and the constellation that a mission needs with it.
 
-**The question:** a ground station in Hawaii needs data from a constellation, with no outage longer than 10 minutes. How many satellites are necessary, and how does the satellite antenna change the answer?
+![Dyad diagram of the link: transmitter, antenna, free space, atmosphere, receiver, demodulator and recorder, with the orbit and the ground station](docs/images/link.png)
 
-| Satellite antenna, 10 W | Usable from | Smallest constellation found | If the link level is 3 dB lower / higher |
-|---|---|---|---|
-| Patch | 22° elevation | 21 (3 planes × 7, at 25.7° inclination) | 27 / 20 |
-| Earth coverage: a measured pattern that NASA published | 10° elevation | 18 (3 planes × 6, at 23° inclination) | 20 / 15 |
+## The problem
 
-The Earth-coverage antenna needs 3 to 9 fewer satellites for each outage limit from 5 to 20 minutes. This uses its mean gain. With the lowest gain that was measured around the antenna, it needs 20 satellites, and the advantage almost disappears. [The larger trade space](#the-larger-trade-space) shows where the advantage is clear.
+A satellite sends its data to one ground station in Hawaii. An antenna with a high gain has a strong signal, but only when the satellite is high above the station. A wide antenna has contact for a longer time, but its signal is weaker. The contact time sets the number of satellites.
 
-Also, its margin is small when the satellite is high above the station. In heavy rain (25 mm/h) with a link level 3 dB lower, it does not work at all, and the patch antenna still works with 36 satellites.
+**The requirement:** no outage longer than 10 minutes, in clear sky, with the smallest number of satellites.
 
-The patch result is on the limit: 21 satellites have a longest outage of 9.97 minutes in the search and 10.08 minutes in the full Dyad model. The link is up for a part of the time only: "no outage longer than 10 minutes" is not continuous contact.
+## The answer
+
+**The model predicts 12 to 15 satellites at 700 km and 20 W, with an Earth-coverage antenna.**
+
+| Design | Satellites |
+|---|---|
+| Start design: patch antenna, 550 km, 10 W | 21 |
+| Best of six patch patterns, 700 km, 20 W | 18 |
+| Earth-coverage antenna, 700 km, 20 W | **12** with its mean gain, **15** with its lowest measured gain |
+
+Three changes together give this result: the antenna, the altitude and the power. From the start design, no single change saves more than 3 satellites. [The full trade space](#the-full-trade-space) has all values.
+
+- **The number of satellites is a prediction.** NASA recordings support the link model, but no flight data checks the constellation.
+- **It depends on the link level.** With a link 3 dB weaker, the mean gain needs 15 satellites, not 12.
+- **It is for clear sky.** In constant rain of 10 mm/h, the mission needs 18 satellites.
+- "No outage longer than 10 minutes" is not continuous contact.
+
+![The MissionExplorer page with the Earth-coverage antenna at 700 km and 20 W: 12 satellites, sliders for the design, and a map](docs/images/explorer.png)
+
+*The `MissionExplorer` analysis with the selected design.*
 
 ## Start
 
 For a tour first, download the [slides](docs/mission-deck.html) and open them in a browser.
 
-You need Dyad 3.6. In Dyad Studio, open this folder and run the analysis `MissionExplorer`. A page opens in a tab: change the antenna or move a slider, and see the number of satellites. The first run in a session compiles the models and can take a few minutes. After that, an answer takes one or two seconds.
+You need Dyad 3.6. In Dyad Studio, open this folder and run the analysis `MissionExplorer`. A page opens in a tab, with the start design. Change the antenna or move a slider, and see the number of satellites. The first run in a session compiles the models and can take a few minutes. After that, an answer takes one or two seconds.
 
 In Julia:
 
 ```julia
 using SatelliteRFMission
-link = compile_link(SatelliteGroundLink)
-size_mission(link).constellation                        # 21 satellites
-size_mission(link; transmit_power = 20).constellation   # a stronger transmitter
+link = compile_link(SatelliteGroundLinkEarthCoverage)
+size_mission(link; altitude_km = 700, transmit_power = 20).constellation   # 12 satellites
+size_mission(compile_link(SatelliteGroundLink)).constellation              # the start design, 21 satellites
 ```
 
+## Add rain with an AI agent
+
+The library has a `RainLoss` component that is not in the link. Paste this into the Dyad Agent, or any coding agent that can run the Dyad compiler:
+
+```text
+In RadioLinkBase, connect a RainLoss component between the atmosphere and the receiver.
+Connect the station elevation to RainLoss.
+Add a top-level parameter rain_rate with the default 10, and use it in RainLoss.
+In JPSS1GroundLink, set rain_rate to 0.
+Compile the library.
+Run the analysis MissionExplorer.
+```
+
+Then select the Earth-coverage antenna, 700 km and 20 W. The number of satellites changes from 12 to 18. The best patch changes from 18 to 20.
+
+The tests of the NASA budgets and passes must pass after this change, because `JPSS1GroundLink` has no rain. The `mission` and `explorer` tests have fixed answers for clear sky, so expect some of them to fail.
+
 ## How the model was built
+
+**The type of model.** The orbit and the angles are three-dimensional. The radio link is a chain of gains and losses in dB, as a function of time. The antenna gain is a function of one angle, the angle from nadir. The model does not calculate the electromagnetic field. This is the level of detail that the mission analysis needs: the link gives the lowest usable elevation, and that sets the contact time. A detailed 3D antenna model can supply the gain table.
 
 `SatelliteGroundLink` is one radio link, with one part for each line of a link budget:
 
@@ -57,15 +92,13 @@ The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W
 | `dyad/radio.dyad` | Transmitter, antennas, losses, receiver, demodulator, contact recorder, rain |
 | `dyad/system.dyad` | `LinkBudget`, the complete links, and `Constellation` |
 | `dyad/analyses.dyad` | `OneDay` and `MissionExplorer` |
-| `dyad/tests.dyad` | Published link budgets and hand calculations |
+| `dyad/tests.dyad` | Published link budgets and tests of each component |
 | `src/mission/` | Constellation search and the comparison with measured passes |
 | `src/explorer/` | The explorer page |
 
 ## How the model was validated
 
 We built the link from JPSS-1 documents, compared it with recorded JPSS-1 passes, and then used the same model for two similar satellites. Suomi NPP has almost the same link. Aqua has a different antenna and a lower orbit. All three have the same type of link as the mission: an X-band broadcast to small ground stations, with an Earth-coverage antenna. We did not tune the radio values to the recordings. The mission has a higher data rate (50 Mbit/s, not 15 Mbit/s), and no recording checks that step.
-
-**The type of model.** The orbit and the angles are three-dimensional. The radio link is a chain of gains and losses in dB, as a function of time. The antenna gain is a function of one angle, the angle from nadir. The model does not calculate the electromagnetic field.
 
 The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, and four published link budgets. We read the passes from plots in public reports. The steps are:
 
@@ -107,8 +140,6 @@ The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, a
 
 **Why this data is applicable to the mission.** The mission uses the same Dyad parts and the same frequency band (8.2 GHz against 7.8 and 8.2 GHz). The angles at the satellite are also similar: 0 to 67° at 550 km, and the pattern covers 0 to 68°. A level error changes both antennas by the same amount, so the page shows the result for a level that is 3 dB lower and 3 dB higher.
 
-**Contact times.** An independent orbit code (SGP4) gives the same longest outage within the 5 second step. Contacts of 3 minutes or more start and end within 6 seconds. Short contacts near the lowest usable elevation differ by up to 15 seconds, and 3 of 652 are in one code only.
-
 ## How the number of satellites is found
 
 1. The Dyad link flies one pass straight over the station. This gives the margin at each elevation.
@@ -119,9 +150,9 @@ The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, a
 
 The result is the smallest constellation found in this search. It is not a proven minimum. The study is for one station: a second station can also decrease the outage.
 
-## The larger trade space
+## The full trade space
 
-The antenna, the altitude and the power change the answer together. All values are satellites for a 10-minute limit in clear sky:
+All values are satellites for a 10-minute limit in clear sky:
 
 | Orbit and power | Patch of the model | Best patch | Earth coverage, mean gain | Earth coverage, lowest measured gain |
 |---|---|---|---|---|
@@ -142,6 +173,9 @@ The antenna, the altitude and the power change the answer together. All values a
 - **Rain removes part of the advantage.** At 700 km and 20 W with rain of 10 mm/h: 18 against 20 for the best patch.
 - **The patch pattern is an assumption.** Other realistic patches (cos^n, n from 0.5 to 4) need 21 to 24 satellites at 550 km and 10 W.
 - The study does not include the cost of 20 W, or the fuel to remove a satellite from a 700 km orbit.
+- **At 550 km and 10 W, the choice of antenna is less clear.** The Earth-coverage antenna needs 18 satellites with its mean gain and 20 with its lowest gain. The patch needs 21. With a link 3 dB weaker, the numbers are 20 (mean gain) and 27 (patch). With a link 3 dB stronger, they are 15 and 20.
+- **The first patch design is on the limit.** Its longest outage is 9.97 minutes in the search and 10.08 minutes in the full Dyad model.
+- **The Earth-coverage antenna has a small margin high above the station.** At 550 km and 10 W, in heavy rain (25 mm/h) and with a link 3 dB weaker, it has no answer. The patch still has an answer, with 36 satellites.
 
 `scripts/explore_tradespace.jl` calculates these values, but not the rain values, which need the rain part in the link.
 
