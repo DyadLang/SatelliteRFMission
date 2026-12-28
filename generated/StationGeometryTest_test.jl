@@ -6,8 +6,8 @@
 
 __dyad_run_test_case!(
   SatelliteRFMission.StationGeometryTest,
-  "by_hand for SatelliteRFMission.StationGeometryTest";
-  case_name="by_hand",
+  "calculated for SatelliteRFMission.StationGeometryTest";
+  case_name="calculated",
   component_stem="StationGeometryTest",
   module_path=String[],
   start=0e+0,

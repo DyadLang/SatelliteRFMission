@@ -1,4 +1,4 @@
-# Julia code for the external component `SatelliteOrbit` (dyad/geometry.dyad) and for the
+# Julia code for the external component `SatelliteOrbit` (dyad/SatelliteOrbit.dyad) and for the
 # table that `JPSS1Antenna` uses.
 
 using ModelingToolkit

@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    Constellation(; name, N, planes, phasing, altitude_km, inclination_deg, __overrides)
 
-A full constellation: N copies of the same radio link in a Walker pattern, and one station.
+Represents a Walker constellation of equal radio links and one ground station.
 
 The orbit planes are at equal distances around the equator. Each plane has N/planes
 satellites. `phasing` is the Walker number F: the satellites in the next plane are

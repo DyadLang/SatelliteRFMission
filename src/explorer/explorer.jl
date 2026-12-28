@@ -198,7 +198,7 @@ function _close_previous()
     invokelatest(() -> close(Main.rf_mission_explorer_server))
 end
 
-function DyadInterface.run_analysis(spec::MissionExplorerAnalysisSpec)
+function DyadInterface.run_analysis(spec::PartialMissionExplorerAnalysisSpec)
     _close_previous()
     @info "Compiling the radio links for the mission explorer. The first run can take a few minutes."
     links = [compile_link(m; spec.overrides) for m in (spec.model, spec.alternative)]

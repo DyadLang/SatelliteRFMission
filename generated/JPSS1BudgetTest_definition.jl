@@ -7,8 +7,9 @@
 @doc Markdown.doc"""
    JPSS1BudgetTest(; name, __overrides)
 
-JPSS-1 link budget at 5 degrees elevation (470-REF-00184 Rev A, Figure A-1).
+Compares the JPSS-1 link budget at 5 degrees elevation with the published values.
 
+The source is 470-REF-00184 Rev A, Figure A-1.
 Published: 7.8 W, 2 dB circuit loss, 5.5 dBi, 2835 km, path loss 179.4 dB, G/T 22.7 dB/K,
 C/N0 79.26 dB-Hz, margin 1.18 dB. The data rate is 15 Mbit/s x 223/255.
 The model calculates the path loss, G/T, C/N0 and margin.

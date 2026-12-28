@@ -1,0 +1,47 @@
+"Computes the loss of a signal that spreads out over the distance (Friis equation)."
+component FreeSpacePath
+  "Power radiated towards the station, EIRP [dBW]"
+  signal_in = RealInput() {^signal_in}
+  "Distance to the satellite [m]"
+  range = RealInput() {^range}
+  "Signal level at the ground [dBW]"
+  signal_out = RealOutput() {^signal_out}
+  "Carrier frequency [GHz]"
+  parameter frequency_ghz::Real = 8.2
+  "Speed of light [m/s]"
+  parameter c::Velocity = 299792458.0
+  "Free-space loss [dB]"
+  variable loss_db::Real
+relations
+  loss_db = 20 * log10(4 * pi * range * frequency_ghz * 1e9 / c)
+  signal_out = signal_in - loss_db
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/FreeSpacePath.svg"}},
+  "_links": {
+    "signal_in": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "range": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 450, "y1": 950, "x2": 550, "y2": 1050},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 900, "x2": 550, "y2": 1000, "rot": 0}
+        }
+      }
+    },
+    "signal_out": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

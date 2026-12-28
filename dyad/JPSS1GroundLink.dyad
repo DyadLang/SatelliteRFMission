@@ -1,0 +1,41 @@
+"""
+Represents the JPSS-1 X-band broadcast, as received at NASA Goddard in September 2018.
+
+The values are from the public JPSS-1 radio interface document (470-REF-00184) and the NASA
+commissioning report. The start time and orbit give the pass of 13 September 2018, 18:00
+UTC, with a highest elevation of 84 degrees.
+"""
+component JPSS1GroundLink
+  extends PartialRadioLink(altitude_km = 824, inclination_deg = 98.7, raan_deg = 195.57, anomaly_deg = 14.93, latitude_deg = 38.99, longitude_deg = -76.85, epoch = 2458375.25, transmit_power = 7.8, frequency_ghz = 7.812, data_rate_mbps = 13.1176, required_margin_db = 0)
+  antenna = JPSS1Antenna() {^antenna}
+relations
+  connect(transmitter.signal_out, antenna.signal_in) {^id2}
+  connect(antenna.signal_out, free_space.signal_in) {^id3}
+  connect(station.off_nadir, antenna.off_nadir) {^id4}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/JPSS1GroundLink.svg"}},
+  "_links": {
+    "antenna": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 157, "y1": 200, "x2": 247, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "id2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id4": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 281, "y": 582.5}, {"x": 281, "y": 430}, {"x": 202.0, "y": 430}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

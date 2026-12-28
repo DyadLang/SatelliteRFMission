@@ -7,7 +7,9 @@
 @doc Markdown.doc"""
    AquaBudget90Test(; name, __overrides)
 
-Aqua link budget at 90 degrees elevation (GSFC 422-11-19-11). Published margin: 8.8 dB.
+Compares the Aqua link budget at 90 degrees elevation with the published margin.
+
+The published margin is 8.8 dB (GSFC 422-11-19-11).
 """
 @component function AquaBudget90Test(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""

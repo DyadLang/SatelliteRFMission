@@ -7,9 +7,11 @@
 @doc Markdown.doc"""
    Atmosphere(; name, zenith_loss_db, lowest_elevation_deg, __overrides)
 
-Loss in the atmosphere. The path through the air is 1/sin(elevation) times longer than
-straight up. The default value gives the 3.65 dB at 5 degrees that the JPSS-1 link budget
-uses for clouds, light rain and gases together.
+Computes the signal loss in the atmosphere.
+
+The path through the air is 1/sin(elevation) times longer than straight up. The default value
+gives the 3.65 dB at 5 degrees that the JPSS-1 link budget uses for clouds, light rain and gases
+together.
 
 ## Parameters:
 

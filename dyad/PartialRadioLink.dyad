@@ -1,0 +1,168 @@
+"""
+Represents a radio link from one satellite to one ground station, without the antenna.
+
+The orbit gives the direction and the distance. The upper row is the link budget, from the
+transmitter to the link margin. Every satellite of a constellation uses this same model.
+
+A component that extends this one must supply a satellite antenna and its three connections:
+from the transmitter, to the free-space path, and from the angle at the station.
+"""
+partial component PartialRadioLink
+  "Usable link: 1 yes, 0 no"
+  usable = RealOutput() {^usable}
+  orbit = SatelliteOrbit(altitude_km = altitude_km, inclination_deg = inclination_deg, raan_deg = raan_deg, anomaly_deg = anomaly_deg, epoch = epoch) {^orbit}
+  station = GroundStation(latitude_deg = latitude_deg, longitude_deg = longitude_deg) {^station}
+  transmitter = Transmitter(power = transmit_power) {^transmitter}
+  free_space = FreeSpacePath(frequency_ghz = frequency_ghz) {^free_space}
+  atmosphere = Atmosphere() {^atmosphere}
+  receiver = GroundReceiver(gt_zenith_db = gt_zenith_db) {^receiver}
+  demodulator = Demodulator(data_rate_mbps = data_rate_mbps) {^demodulator}
+  recorder = ContactRecorder(required_margin_db = required_margin_db, min_elevation_deg = min_elevation_deg, data_rate_mbps = data_rate_mbps) {^recorder}
+  "Orbit altitude [km]"
+  parameter altitude_km::Real = 550.0
+  "Orbit inclination [deg]"
+  parameter inclination_deg::Real = 25.0
+  "Right ascension of the ascending node at the start [deg]"
+  parameter raan_deg::Real = 0.0
+  "Angle from the ascending node to the satellite at the start [deg]"
+  parameter anomaly_deg::Real = 0.0
+  "Start time, Julian date (UTC)"
+  parameter epoch::Real = 2461041.5
+  "Station latitude, north positive [deg]"
+  parameter latitude_deg::Real = 21.3
+  "Station longitude, east positive [deg]"
+  parameter longitude_deg::Real = -157.9
+  "Transmitter output power [W]"
+  parameter transmit_power::Power = 10.0
+  "Carrier frequency [GHz]"
+  parameter frequency_ghz::Real = 8.2
+  "Information data rate [Mbit/s]"
+  parameter data_rate_mbps::Real = 50.0
+  "G/T of the ground station, straight up [dB/K]"
+  parameter gt_zenith_db::Real = 23.66
+  "Margin that the mission needs [dB]"
+  parameter required_margin_db::Real = 3.0
+  "Lowest elevation that the station uses [deg]"
+  parameter min_elevation_deg::Real = 5.0
+relations
+  connect(orbit.x, station.x) {^id10}
+  connect(orbit.y, station.y) {^id11}
+  connect(orbit.z, station.z) {^id12}
+  connect(station.range, free_space.range) {^id13}
+  connect(station.elevation, atmosphere.elevation) {^id14}
+  connect(station.elevation, receiver.elevation) {^id15}
+  connect(station.elevation, recorder.elevation) {^id16}
+  connect(free_space.signal_out, atmosphere.signal_in) {^id17}
+  connect(atmosphere.signal_out, receiver.signal_in) {^id18}
+  connect(receiver.cn0, demodulator.cn0) {^id19}
+  connect(demodulator.margin, recorder.margin) {^id20}
+  connect(recorder.usable, usable) {^id21}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/PartialRadioLink.svg"}},
+  "_links": {
+    "usable": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {
+            "iconName": "default",
+            "x1": 975,
+            "y1": 232.5,
+            "x2": 1000,
+            "y2": 257.5,
+            "rot": 0
+          }
+        }
+      }
+    },
+    "orbit": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 20, "y1": 560, "x2": 110, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "station": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 177, "y1": 560, "x2": 267, "y2": 650, "rot": 0}
+        }
+      }
+    },
+    "transmitter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 20, "y1": 200, "x2": 110, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "free_space": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 294, "y1": 200, "x2": 384, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "atmosphere": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 431, "y1": 200, "x2": 521, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "receiver": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 568, "y1": 200, "x2": 658, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "demodulator": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 705, "y1": 200, "x2": 795, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "recorder": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 842, "y1": 200, "x2": 932, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id12": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id13": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 339.0, "y": 605.0}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id14": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 476.0, "y": 627.5}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id15": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 613.0, "y": 627.5}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id16": {
+      "Dyad": {
+        "edges": [{"S": 1, "M": [{"x": 887.0, "y": 627.5}], "E": 2}],
+        "renderStyle": "standard"
+      }
+    },
+    "id17": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id18": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id19": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id20": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id21": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

@@ -1,0 +1,47 @@
+"""
+Represents a satellite antenna that points at the Earth's center.
+
+A component that extends this one must supply one equation: `gain_dbi` as a function of
+`off_nadir`.
+"""
+partial component PartialSatelliteAntenna
+  "Power at the antenna input [dBW]"
+  signal_in = RealInput() {^signal_in}
+  "Angle between nadir and the ground station [rad]"
+  off_nadir = RealInput() {^off_nadir}
+  "Power radiated towards the station, EIRP [dBW]"
+  signal_out = RealOutput() {^signal_out}
+  "Antenna gain towards the station [dBi]"
+  variable gain_dbi::Real
+relations
+  signal_out = signal_in + gain_dbi
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/PartialSatelliteAntenna.svg"}},
+  "_links": {
+    "signal_in": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "off_nadir": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 450, "y1": 950, "x2": 550, "y2": 1050},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 900, "x2": 550, "y2": 1000, "rot": 0}
+        }
+      }
+    },
+    "signal_out": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

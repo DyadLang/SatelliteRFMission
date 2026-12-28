@@ -6,8 +6,8 @@
 
 __dyad_run_test_case!(
   SatelliteRFMission.AntennaAndRainTest,
-  "by_hand for SatelliteRFMission.AntennaAndRainTest";
-  case_name="by_hand",
+  "calculated for SatelliteRFMission.AntennaAndRainTest";
+  case_name="calculated",
   component_stem="AntennaAndRainTest",
   module_path=String[],
   start=0e+0,

@@ -1,0 +1,53 @@
+"""
+Computes the signal loss in the atmosphere.
+
+The path through the air is 1/sin(elevation) times longer than straight up. The default value
+gives the 3.65 dB at 5 degrees that the JPSS-1 link budget uses for clouds, light rain and gases
+together.
+"""
+component Atmosphere
+  "Signal level above the atmosphere [dBW]"
+  signal_in = RealInput() {^signal_in}
+  "Elevation of the satellite [rad]"
+  elevation = RealInput() {^elevation}
+  "Signal level at the ground [dBW]"
+  signal_out = RealOutput() {^signal_out}
+  "Loss straight up [dB]"
+  parameter zenith_loss_db::Real = 0.318
+  "Elevation below which the loss stays constant [deg]"
+  parameter lowest_elevation_deg::Real = 3.0
+  "Loss along the path [dB]"
+  variable loss_db::Real
+relations
+  loss_db = zenith_loss_db / max(sin(elevation), sin(deg2rad(lowest_elevation_deg)))
+  signal_out = signal_in - loss_db
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Atmosphere.svg"}},
+  "_links": {
+    "signal_in": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "elevation": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 450, "y1": 950, "x2": 550, "y2": 1050},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 900, "x2": 550, "y2": 1000, "rot": 0}
+        }
+      }
+    },
+    "signal_out": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

@@ -7,10 +7,11 @@
 @doc Markdown.doc"""
    JPSS1GroundLink(; name, altitude_km, inclination_deg, raan_deg, anomaly_deg, epoch, latitude_deg, longitude_deg, transmit_power, frequency_ghz, data_rate_mbps, gt_zenith_db, required_margin_db, min_elevation_deg, __overrides)
 
-The JPSS-1 X-band broadcast, as received at NASA Goddard in September 2018. The values are from
-the public JPSS-1 radio interface document (470-REF-00184) and the NASA commissioning report.
-The start time and orbit give the pass of 13 September 2018, 18:00 UTC, with a highest
-elevation of 84 degrees.
+Represents the JPSS-1 X-band broadcast, as received at NASA Goddard in September 2018.
+
+The values are from the public JPSS-1 radio interface document (470-REF-00184) and the NASA
+commissioning report. The start time and orbit give the pass of 13 September 2018, 18:00
+UTC, with a highest elevation of 84 degrees.
 
 ## Parameters:
 

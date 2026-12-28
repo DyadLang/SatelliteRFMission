@@ -1,0 +1,18 @@
+"""
+Represents a patch antenna with a gain that decreases as cos^n of the angle from nadir.
+
+The gain is highest straight down. With `rolloff = 0` the gain is the same at all angles, which
+is useful for link budgets.
+"""
+component PatchAntenna
+  extends PartialSatelliteAntenna()
+  "Gain straight down [dBi]"
+  parameter peak_gain_dbi::Real = 7.0
+  "Exponent n of the pattern cos^n"
+  parameter rolloff::Real = 2.0
+  "Smallest cos of the angle in the formula, because log10(0) is not a number"
+  parameter smallest_cos::Real = 0.001
+relations
+  gain_dbi = peak_gain_dbi + 10 * rolloff * log10(max(cos(off_nadir), smallest_cos))
+metadata {"Dyad": {"icons": {"default": "dyad://SatelliteRFMission/PatchAntenna.svg"}}}
+end

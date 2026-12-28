@@ -1,18 +1,10 @@
 """
-Fly one satellite for one day and see when the station has a usable link.
-"""
-analysis OneDay
-  extends TransientAnalysis(stop = 86400, dtmax = 30, saveat = 10)
-  model = SatelliteGroundLink()
-end
-
-"""
-Explore the radio design and the number of satellites in a Dyad Studio tab.
+Explores the radio design and the number of satellites in a Dyad Studio tab.
 
 `model` and `alternative` are radio links with different satellite antennas. Both must extend
-`RadioLinkBase`. The Julia side is `src/explorer/`.
+`PartialRadioLink`. The Julia side is `src/explorer/`.
 """
-partial analysis MissionExplorerAnalysis
+partial analysis PartialMissionExplorerAnalysis
   extends Analysis
   "The radio link to explore"
   model::Dyad.EmptyComponent = Dyad.EmptyComponent()
@@ -28,16 +20,5 @@ partial analysis MissionExplorerAnalysis
   parameter max_planes::Integer = 6
   "Port the page is served on, to this computer only"
   parameter port::Integer = 8344
-end
-
-"""
-How many satellites does the mission need? Change the antenna or move a slider to find out.
-
-The sliders start at the values in the model. A part that you add to `RadioLinkBase` is in both
-models, so its effect shows here.
-"""
-analysis MissionExplorer
-  extends MissionExplorerAnalysis()
-  model = SatelliteGroundLink()
-  alternative = SatelliteGroundLinkEarthCoverage()
+relations
 end

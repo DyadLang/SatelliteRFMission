@@ -7,8 +7,10 @@
 @doc Markdown.doc"""
    LinkBudget(; name, elevation_deg, range_km, transmit_power, circuit_loss_db, antenna_gain_dbi, frequency_ghz, zenith_loss_db, fixed_loss_db, gt_zenith_db, gt_slope_db, data_rate_mbps, required_ebn0_db, implementation_loss_db, __overrides)
 
-A link budget at one elevation, without an orbit. The start values are the public JPSS-1 budget
-at 5 degrees elevation (470-REF-00184 Rev A, Figure A-1). Its published margin is 1.18 dB.
+Computes a link budget at one elevation, without an orbit.
+
+The default values are the public JPSS-1 budget at 5 degrees elevation (470-REF-00184 Rev A,
+Figure A-1). Its published margin is 1.18 dB.
 
 ## Parameters:
 

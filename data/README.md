@@ -16,7 +16,7 @@ The Suomi NPP report also shows two passes from a second station (Oregon State U
 
 The script for the first files is `scripts/digitize/digitize.py`. As a check, the signal range of the first pass is 11.3 dB, which is the value in the report's Table 3. For two other passes our range is larger than the table value (14.5 and 10.6 dB, 16.4 and 11.1 dB), because the plots also show the low signal near the horizon.
 
-The numbers in `dyad/tests.dyad` come from:
+The numbers in `dyad/JPSS1BudgetTest.dyad` and `dyad/AquaBudget*Test.dyad` come from:
 
 - JPSS-1 Spacecraft High Rate Data to Direct Broadcast Stations Radio Frequency Interface Control Document, 470-REF-00184 Rev A, 2015, Figure A-1.
 - Aqua Direct Broadcast interface document, GSFC 422-11-19-11, 2002.

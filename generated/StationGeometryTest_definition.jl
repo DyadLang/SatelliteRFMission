@@ -7,9 +7,9 @@
 @doc Markdown.doc"""
    StationGeometryTest(; name, __overrides)
 
-A satellite straight above a station on the equator, and one 90 degrees away in longitude.
+Tests the station angles for a satellite straight above and one 90 degrees away.
 
-By hand: straight above, the elevation is 90 degrees, the distance is the altitude (550 km)
+Expected values: straight above, the elevation is 90 degrees, the distance is the altitude (550 km)
 and the angle at the satellite is 0. The other station sees the satellite below its horizon:
 elevation = -atan(6378.137/6928.137) = -42.63 degrees.
 
@@ -17,7 +17,7 @@ elevation = -atan(6378.137/6928.137) = -42.63 degrees.
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `clock`         |                          | --  |
+| `clock`         | Time marker. The solver needs a state, and these parts have none.                         | --  |
 """
 @component function StationGeometryTest(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -56,7 +56,7 @@ elevation = -atan(6378.137/6928.137) = -42.63 degrees.
   ### Final Path Parameters
 
   ### Variables (declarations)
-  append!(__vars, @variables (clock(t)::Real))
+  append!(__vars, @variables (clock(t)::Real), [description = "Time marker. The solver needs a state, and these parts have none."])
 
   ### Variables (assignments)
   __ovr_clock = pop!(__overrides, "clock", nothing); isnothing(__ovr_clock) || push!(__eqs, clock ~ __ovr_clock)

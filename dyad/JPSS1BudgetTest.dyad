@@ -1,0 +1,46 @@
+"""
+Compares the JPSS-1 link budget at 5 degrees elevation with the published values.
+
+The source is 470-REF-00184 Rev A, Figure A-1.
+Published: 7.8 W, 2 dB circuit loss, 5.5 dBi, 2835 km, path loss 179.4 dB, G/T 22.7 dB/K,
+C/N0 79.26 dB-Hz, margin 1.18 dB. The data rate is 15 Mbit/s x 223/255.
+The model calculates the path loss, G/T, C/N0 and margin.
+"""
+test component JPSS1BudgetTest
+  budget = LinkBudget() {^budget}
+relations
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/JPSS1BudgetTest.svg"},
+    "tests": {
+      "published": {
+        "stop": 1,
+        "solver": "Auto",
+        "atol": {
+          "budget.free_space.loss_db": 0.1,
+          "budget.receiver.gt_db": 0.01,
+          "budget.receiver.cn0": 0.1,
+          "budget.demodulator.margin": 0.1
+        },
+        "expect": {
+          "final": {
+            "budget.free_space.loss_db": 179.4,
+            "budget.receiver.gt_db": 22.7,
+            "budget.receiver.cn0": 79.26,
+            "budget.demodulator.margin": 1.18
+          }
+        }
+      }
+    }
+  },
+  "_links": {
+    "budget": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 400, "x2": 600, "y2": 600, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

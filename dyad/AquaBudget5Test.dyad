@@ -1,0 +1,31 @@
+"""
+Compares the Aqua link budget at 5 degrees elevation with the published margin.
+
+The published margin is 5.7 dB (GSFC 422-11-19-11).
+"""
+test component AquaBudget5Test
+  budget = LinkBudget(elevation_deg = 5, range_km = 2574.5, transmit_power = 25.12, circuit_loss_db = 3, antenna_gain_dbi = 6.8, frequency_ghz = 8.16, zenith_loss_db = 0.043578, fixed_loss_db = 0.4, gt_zenith_db = 21.0, gt_slope_db = 0, data_rate_mbps = 15, required_ebn0_db = 6.8, implementation_loss_db = 3.3) {^budget}
+relations
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/AquaBudget5Test.svg"},
+    "tests": {
+      "published": {
+        "stop": 1,
+        "solver": "Auto",
+        "atol": {"budget.demodulator.margin": 0.1},
+        "expect": {"final": {"budget.demodulator.margin": 5.7}}
+      }
+    }
+  },
+  "_links": {
+    "budget": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 400, "x2": 600, "y2": 600, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

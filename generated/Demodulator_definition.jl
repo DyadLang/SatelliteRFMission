@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    Demodulator(; name, data_rate_mbps, required_ebn0_db, implementation_loss_db, __overrides)
 
-Demodulator: the link margin at a data rate.
+Computes the link margin at a data rate.
 
 Margin = C/N0 - 10 log10(data rate) - required Eb/N0 - implementation loss.
 

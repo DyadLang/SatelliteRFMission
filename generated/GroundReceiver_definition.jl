@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    GroundReceiver(; name, gt_zenith_db, gt_slope_db, fixed_loss_db, lowest_elevation_deg, boltzmann_db, __overrides)
 
-Ground antenna and receiver. The output is the carrier-to-noise density C/N0.
+Computes the carrier-to-noise density C/N0 of a ground antenna and receiver.
 
 C/N0 = signal level + G/T - fixed losses - 10 log10(k), where k is the Boltzmann constant.
 G/T is lower near the horizon, because the antenna sees more warm air there. The default

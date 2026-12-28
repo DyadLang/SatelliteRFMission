@@ -7,13 +7,13 @@
 @doc Markdown.doc"""
    ConstellationCoverage(; name, N, __overrides)
 
-Adds the contacts of all satellites and the time when no satellite has a usable link.
+Computes the number of satellites in contact and the time when none has a usable link.
 
 ## Parameters:
 
 | Name         | Description                         | Units  |   Default value |
 | ------------ | ----------------------------------- | ------ | --------------- |
-| `N`         |                          | --  |   4 |
+| `N`         | Number of satellites                         | --  |   4 |
 
 ## Connectors
 

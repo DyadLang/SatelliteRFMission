@@ -6,7 +6,7 @@ const RF = SatelliteRFMission
 # Run everything, or only some groups: Pkg.test(test_args = ["budgets", "passes"])
 const GROUPS = isempty(ARGS) ? ["budgets", "passes", "mission", "explorer"] : ARGS
 
-# Published link budgets and hand calculations, written in Dyad (dyad/tests.dyad)
+# Published link budgets and tests of each component, written in Dyad (dyad/*Test.dyad)
 "budgets" in GROUPS && include("../generated/tests.jl")
 
 if "passes" in GROUPS
@@ -49,7 +49,7 @@ if "mission" in GROUPS
     x(t) = RF.earth_fixed_coordinate(eph, 1, t)
     @test RF.ForwardDiff.derivative(x, 500.0) ≈ (x(501.0) - x(499.0)) / 2 rtol = 1e-4
     # One satellite for one day with the default solver
-    day = OneDay().sol
+    day = SatelliteGroundLinkTransient().sol
     @test 0 < day[day.prob.f.sys.recorder.contact_time][end] < 86400 / 4
 end
 
