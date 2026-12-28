@@ -1,0 +1,43 @@
+"""
+Computes the link margin at a data rate.
+
+Margin = C/N0 - 10 log10(data rate) - required Eb/N0 - implementation loss.
+"""
+component Demodulator
+  "Carrier-to-noise density [dB-Hz]"
+  cn0 = RealInput() {^cn0}
+  "Link margin [dB]"
+  margin = RealOutput() {^margin}
+  "Information data rate [Mbit/s]"
+  parameter data_rate_mbps::Real = 50.0
+  "Eb/N0 that the code needs [dB]"
+  parameter required_ebn0_db::Real = 4.4
+  "Loss of the real modulator and demodulator [dB]"
+  parameter implementation_loss_db::Real = 2.5
+relations
+  margin = cn0 - 10 * log10(data_rate_mbps * 1e6) - required_ebn0_db - implementation_loss_db
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/Demodulator.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
+  "_links": {
+    "cn0": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "margin": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

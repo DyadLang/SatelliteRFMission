@@ -1,13 +1,15 @@
-# What the Dyad analysis `MissionExplorerAnalysis` takes. The generated code refers to these
-# types, so this file is included before it.
+# What the Dyad analysis `PartialMissionExplorerAnalysis` takes. The generated code refers
+# to these types, so this file is included before it.
 
 using DyadInterface: DyadInterface
 using ModelingToolkit: System
 using Symbolics: Symbolics
 
-abstract type AbstractMissionExplorerAnalysisSpec <: DyadInterface.AbstractAnalysisSpec end
+abstract type AbstractPartialMissionExplorerAnalysisSpec <:
+DyadInterface.AbstractAnalysisSpec end
 
-Base.@kwdef struct MissionExplorerAnalysisSpec{M, A} <: AbstractMissionExplorerAnalysisSpec
+Base.@kwdef struct PartialMissionExplorerAnalysisSpec{M, A} <:
+    AbstractPartialMissionExplorerAnalysisSpec
     name::Symbol
     model::M
     alternative::A
@@ -16,6 +18,8 @@ Base.@kwdef struct MissionExplorerAnalysisSpec{M, A} <: AbstractMissionExplorerA
     max_outage_min::Float64 = 10.0
     max_planes::Int = 6
     port::Int = 8344
-    overrides::Dict{Symbolics.SymbolicT, Symbolics.SymbolicT} = Dict{Symbolics.SymbolicT, Symbolics.SymbolicT}()
+    overrides::Dict{Symbolics.SymbolicT, Symbolics.SymbolicT} = Dict{
+        Symbolics.SymbolicT, Symbolics.SymbolicT,
+    }()
     __system::Union{Nothing, System} = nothing
 end

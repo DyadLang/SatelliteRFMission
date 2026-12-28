@@ -5,7 +5,7 @@
 
 
 using DyadInterface
-using SatelliteRFMission: AbstractMissionExplorerAnalysisSpec, MissionExplorerAnalysisSpec
+using SatelliteRFMission: AbstractPartialMissionExplorerAnalysisSpec, PartialMissionExplorerAnalysisSpec
 @component function MissionExplorer__System(; name = nothing, var"model_name"="Patch", var"alternative_name"="Earth coverage", var"max_outage_min"=10, var"max_planes"=6, var"port"=8344, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
@@ -96,7 +96,7 @@ using SatelliteRFMission: AbstractMissionExplorerAnalysisSpec, MissionExplorerAn
 end
 export MissionExplorer__System
 
-@kwdef struct MissionExplorer__Spec <: AbstractMissionExplorerAnalysisSpec
+@kwdef struct MissionExplorer__Spec <: AbstractPartialMissionExplorerAnalysisSpec
   name::Symbol = :MissionExplorer
   __overrides::Dict{SymbolicT, SymbolicT} = Dict{SymbolicT, SymbolicT}()
   # Name of the first antenna on the page
@@ -109,13 +109,16 @@ export MissionExplorer__System
   var"max_planes"::Int = 6
   # Port the page is served on, to this computer only
   var"port"::Int = 8344
-  # Radio link from a satellite with a simple patch antenna. This is the starting design.
+  # Represents the radio link of a satellite with a patch antenna, the start design.
   # 
-  # To try another antenna, replace `PatchAntenna` with a part that extends `SatelliteAntenna`.
+  # To try another antenna, replace `PatchAntenna` with a part that extends
+  # `PartialSatelliteAntenna`.
   var"model"::Union{Nothing, System} = SatelliteRFMission.SatelliteGroundLink(; name=:SatelliteGroundLink)
-  # The same radio link with an Earth-coverage antenna: the pattern that NASA published for JPSS-1.
-  # Only the antenna is different. The three antenna connections are the same in each link, because
-  # the partial antenna cannot be in `RadioLinkBase`.
+  # Represents the same radio link with an Earth-coverage antenna.
+  # 
+  # The antenna has the pattern that NASA published for JPSS-1. All other parts are the same. The
+  # three antenna connections are the same in each link, because the partial antenna cannot be in
+  # `PartialRadioLink`.
   var"alternative"::Union{Nothing, System} = SatelliteRFMission.SatelliteGroundLinkEarthCoverage(; name=:SatelliteGroundLinkEarthCoverage)
   __system::System = MissionExplorer__System(; name, var"model_name"=var"model_name", var"alternative_name"=var"alternative_name", var"max_outage_min"=var"max_outage_min", var"max_planes"=var"max_planes", var"port"=var"port")
 end
@@ -127,7 +130,7 @@ function __dyad_base_analysis_spec(spec::MissionExplorer__Spec)
   no_namespace_alternative = toggle_namespacing(spec.alternative, false)
   
   merge!(overrides, spec.__overrides)
-  MissionExplorerAnalysisSpec(;
+  PartialMissionExplorerAnalysisSpec(;
     name=spec.name, overrides, __system=spec.__system, var"model_name"=spec.var"model_name", var"alternative_name"=spec.var"alternative_name", var"max_outage_min"=spec.var"max_outage_min", var"max_planes"=spec.var"max_planes", var"port"=spec.var"port", var"model"=spec.var"model", var"alternative"=spec.var"alternative"
   )
 end

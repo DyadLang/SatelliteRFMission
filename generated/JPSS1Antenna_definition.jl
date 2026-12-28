@@ -7,9 +7,11 @@
 @doc Markdown.doc"""
    JPSS1Antenna(; name, __overrides)
 
-The Earth-coverage X-band antenna of the JPSS satellites, from the measured pattern in the public
-NASA commissioning reports (7.812 GHz). The gain is the mean of the two published cuts, on both
-sides of nadir. The table is `data/jpss1_antenna_gain.csv`. It covers 0 to 68 degrees.
+Represents the Earth-coverage X-band antenna of the JPSS satellites.
+
+The pattern is the measured one in the public NASA commissioning reports (7.812 GHz). The gain is
+the mean of the two published cuts, on both sides of nadir. The table is
+`data/jpss1_antenna_gain.csv`. It covers 0 to 68 degrees.
 
 NASA prints the same plot for Suomi NPP (2011) and for JPSS-1 (2018). The plot is probably the
 Suomi NPP antenna, because the JPSS-1 interface document gives a different gain near nadir.

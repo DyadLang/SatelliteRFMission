@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    GroundStation(; name, latitude_deg, longitude_deg, height, equatorial_radius, eccentricity_squared, __overrides)
 
-Where the satellite is in the sky of a ground station.
+Computes where a satellite is in the sky of a ground station.
 
 `elevation` is measured from the local horizon (WGS-84 ellipsoid). `off_nadir` is the angle
 at the satellite between the direction to the Earth's center and the direction to the
@@ -36,9 +36,9 @@ station. It is the angle that the satellite antenna pattern uses.
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `dx`         | Vector from the station to the satellite [m]                         | m  |
-| `dy`         |                          | m  |
-| `dz`         |                          | m  |
+| `dx`         | Station to satellite, Earth-fixed x [m]                         | m  |
+| `dy`         | Station to satellite, Earth-fixed y [m]                         | m  |
+| `dz`         | Station to satellite, Earth-fixed z [m]                         | m  |
 """
 @component function GroundStation(; name = nothing, var"latitude_deg"=21.3, var"longitude_deg"=-157.9, var"height"=Float64(0.0), var"equatorial_radius"=Float64(6378137.0), var"eccentricity_squared"=0.00669437999014, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -111,9 +111,9 @@ station. It is the angle that the satellite antenna pattern uses.
   append!(__vars, @variables (off_nadir(t)::Real), [output = true])
 
   ### Variables (declarations)
-  append!(__vars, @variables (dx(t)::Real), [description = "Vector from the station to the satellite [m]"])
-  append!(__vars, @variables (dy(t)::Real))
-  append!(__vars, @variables (dz(t)::Real))
+  append!(__vars, @variables (dx(t)::Real), [description = "Station to satellite, Earth-fixed x [m]"])
+  append!(__vars, @variables (dy(t)::Real), [description = "Station to satellite, Earth-fixed y [m]"])
+  append!(__vars, @variables (dz(t)::Real), [description = "Station to satellite, Earth-fixed z [m]"])
 
   ### Variables (assignments)
   __ovr_dx = pop!(__overrides, "dx", nothing); isnothing(__ovr_dx) || push!(__eqs, dx ~ __ovr_dx)

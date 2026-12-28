@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    FreeSpacePath(; name, frequency_ghz, c, __overrides)
 
-Loss because the signal spreads out over the distance (Friis free-space loss).
+Computes the loss of a signal that spreads out over the distance (Friis equation).
 
 ## Parameters:
 

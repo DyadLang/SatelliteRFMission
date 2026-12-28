@@ -1,0 +1,84 @@
+"""
+Tests the contact time and the data for constant and changing margins.
+
+Expected values: with 4 dB margin and 3 dB required, the link is usable for the full 100 s, so
+50 Mbit/s gives 5 Gbit. With 2 dB there is no contact. At 2.9 degrees elevation (0.05 rad) there
+is no contact, because the lowest permitted elevation is 5 degrees. A margin that increases by
+0.04 dB each second reaches 3 dB after 75 s, so the contact time is 25 s.
+"""
+test component ContactRecorderTest
+  good = ContactRecorder() {^good}
+  weak = ContactRecorder() {^weak}
+  low = ContactRecorder() {^low}
+  ramp = ContactRecorder() {^ramp}
+  "Time marker. The solver needs a state, and these parts have none."
+  variable clock::Real
+relations
+  initial clock = 0
+  der(clock) = 1
+  good.margin = 4
+  low.margin = 4
+  low.elevation = 0.05
+  ramp.margin = 0.04 * clock
+  ramp.elevation = 0.5
+  weak.margin = 2
+  good.elevation = 0.5
+  weak.elevation = 0.5
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/ContactRecorderTest.svg"},
+    "tests": {
+      "calculated": {
+        "stop": 100,
+        "solver": "Auto",
+        "atol": {
+          "good.contact_time": 0.001,
+          "good.data_gbit": 0.001,
+          "weak.contact_time": 0.001,
+          "low.contact_time": 0.001,
+          "ramp.contact_time": 0.5
+        },
+        "expect": {
+          "final": {
+            "good.contact_time": 100,
+            "good.data_gbit": 5,
+            "weak.contact_time": 0,
+            "low.contact_time": 0,
+            "ramp.contact_time": 25
+          }
+        }
+      }
+    }
+  },
+  "_links": {
+    "good": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 40, "y1": 400, "x2": 240, "y2": 600, "rot": 0}
+        }
+      }
+    },
+    "weak": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 280, "y1": 400, "x2": 480, "y2": 600, "rot": 0}
+        }
+      }
+    },
+    "low": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 520, "y1": 400, "x2": 720, "y2": 600, "rot": 0}
+        }
+      }
+    },
+    "ramp": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 760, "y1": 400, "x2": 960, "y2": 600, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

@@ -1,0 +1,57 @@
+"""
+Computes the Earth-fixed position of a satellite with SatelliteToolbox.jl.
+
+The J2 propagator moves the satellite from mean orbit elements. The position is then
+turned with the Earth (Greenwich mean sidereal time). The Julia code is in
+`dyad/satellite_orbit.jl`. A change of any parameter does not need a new compile.
+"""
+external component SatelliteOrbit
+  "Earth-fixed position, towards latitude 0, longitude 0 [m]"
+  x = RealOutput() {^x}
+  "Earth-fixed position, towards latitude 0, longitude 90 degrees east [m]"
+  y = RealOutput() {^y}
+  "Earth-fixed position, towards the North Pole [m]"
+  z = RealOutput() {^z}
+  "Altitude above the equatorial radius [km]"
+  parameter altitude_km::Real = 550.0
+  "Inclination [deg]"
+  parameter inclination_deg::Real = 45.0
+  "Right ascension of the ascending node at the start [deg]"
+  parameter raan_deg::Real = 0.0
+  "Angle from the ascending node to the satellite at the start [deg]"
+  parameter anomaly_deg::Real = 0.0
+  "Eccentricity"
+  parameter eccentricity::Real = 0.0
+  "Start time, Julian date (UTC)"
+  parameter epoch::Real = 2461041.5
+relations
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteOrbit.svg"}},
+  "_links": {
+    "x": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 200, "x2": 1050, "y2": 300},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 200, "x2": 1000, "y2": 300, "rot": 0}
+        }
+      }
+    },
+    "y": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "z": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 700, "x2": 1050, "y2": 800},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 700, "x2": 1000, "y2": 800, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

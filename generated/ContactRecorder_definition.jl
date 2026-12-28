@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    ContactRecorder(; name, required_margin_db, min_elevation_deg, data_rate_mbps, __overrides)
 
-Decides when the link is usable, and adds up the contact time and the data.
+Computes when the link is usable, and adds up the contact time and the data.
 
 The link is usable when the margin is at least `required_margin_db` and the satellite is
 at least `min_elevation_deg` above the horizon.

@@ -1,35 +1,82 @@
 # SatelliteRFMission
 
-An X-band satellite downlink in Dyad: a radio link model that is validated with public NASA data, and the constellation that a mission needs with it.
+<!-- story:start sources=e9ab667cc500 body=f9e8690257e5 - generated from deck/deck.json; edit that and build the deck again -->
+**X-Band Satellite Downlink: Antenna, Orbit and Constellation Trade Study.** Link model compared with NASA data, and constellation size.
 
-![Dyad diagram of the link: transmitter, antenna, free space, atmosphere, receiver, demodulator and recorder, with the orbit and the ground station](docs/images/link.png)
+## Problem
 
-## The problem
+A satellite sends data to one ground station. Contact is possible only while the link margin is sufficient. A narrow antenna pattern gives a high gain near nadir, but a low gain near the horizon, where most of the contact time is.
 
-A satellite sends its data to one ground station in Hawaii. An antenna with a high gain has a strong signal, but only when the satellite is high above the station. A wide antenna has contact for a longer time, but its signal is weaker. The contact time sets the number of satellites.
+`M = EIRP(θ) − L + R`
 
-**The requirement:** no outage longer than 10 minutes, in clear sky, with the smallest number of satellites.
+Link margin M in decibels. EIRP(θ) is the radiated power at the angle θ from nadir. L is the loss in space and air. R contains the receiver terms.
 
-## The answer
+**Significance**
 
-**The model predicts 12 to 15 satellites at 700 km and 20 W, with an Earth-coverage antenna.**
+- **Low gain near the horizon shortens each contact.** The outages are then longer, and more satellites are necessary to fill them.
+- **A wide pattern decreases the gain near nadir.** The link then needs more transmitter power or a shorter distance.
+- **An error in the link margin changes the constellation.** The margin sets the lowest usable elevation. Thus, the link model must agree with measured data.
 
-| Design | Satellites |
+**Requirement:** No outage longer than 10 minutes at one ground station in Hawaii, in clear sky, with the smallest number of satellites.
+
+## Model and analyses
+
+**Mission link, Earth coverage.** The mission link with a wide antenna pattern, measured on a real satellite. The start design has a patch antenna. All other parts are the same.
+
+![Mission link, Earth coverage diagram](media/diagrams/SatelliteGroundLinkEarthCoverage.png)
+
+**JPSS-1 link.** The reference case, with values from JPSS-1 documents. With other values, the same model represents Suomi NPP and Aqua.
+
+![JPSS-1 link diagram](media/diagrams/JPSS1GroundLink.png)
+
+**Link budget.** The same radio parts at one constant elevation. This model gives the comparison with published link budgets.
+
+![Link budget diagram](media/diagrams/LinkBudget.png)
+
+**Mission link with rain.** One more component adds the loss and the noise from rain.
+
+![Mission link with rain diagram](media/diagrams/SatelliteGroundLinkWithRain.png)
+
+1. **Verification with link budgets:** Four published budgets for two satellites.
+2. **Validation with recorded passes:** JPSS-1 first, then Suomi NPP and Aqua. All three have the same type of X-band broadcast link.
+3. **Constellation trade study:** Two antenna types, 550 to 800 km, 10 to 20 W, clear sky.
+4. **Rain sensitivity:** 700 km and 20 W, with rain of 0 to 25 mm/h.
+
+## Live demonstration
+
+Paste this request into the Dyad Agent:
+
+> In PartialRadioLink, connect a RainLoss component between the atmosphere and the receiver. Connect the station elevation to RainLoss. Add a top-level parameter rain_rate with the default 10, and use it in RainLoss. In JPSS1GroundLink, set rain_rate to 0. Compile the library. Run the analysis MissionExplorer.
+
+**Before.** Clear sky. Contact starts at 7 degrees. Best patch: 18.
+
+**After.** Saved result, edited by hand. Contact starts at 12 degrees. Best patch: 20.
+
+## Verification
+
+Eight high passes agree with an Earth-coverage pattern.
+
+| Result | Value |
 |---|---|
-| Start design: patch antenna, 550 km, 10 W | 21 |
-| Best of six patch patterns, 700 km, 20 W | 18 |
-| Earth-coverage antenna, 700 km, 20 W | **12** with its mean gain, **15** with its lowest measured gain |
+| JPSS-1: four high passes | 1.3 to 2.0 dB RMS |
+| Suomi NPP and Aqua: four high passes | 1.4 to 2.2 dB RMS |
 
-Three changes together give this result: the antenna, the altitude and the power. From the start design, no single change saves more than 3 satellites. [The full trade space](#the-full-trade-space) has all values.
+**Reference:** NASA Goddard recordings, 2011 and 2018.
 
-- **The number of satellites is a prediction.** NASA recordings support the link model, but no flight data checks the constellation.
-- **It depends on the link level.** With a link 3 dB weaker, the mean gain needs 15 satellites, not 12.
-- **It is for clear sky.** In constant rain of 10 mm/h, the mission needs 18 satellites.
-- "No outage longer than 10 minutes" is not continuous contact.
+**Limits:** A patch pattern gives 5.1 to 6.0 dB. A constant level gives 1.7 to 2.8 dB, thus the pattern details are not confirmed. Below 10 degrees elevation, the mean error is up to 5.1 dB. No flight data checks the number of satellites.
 
-![The MissionExplorer page with the Earth-coverage antenna at 700 km and 20 W: 12 satellites, sliders for the design, and a map](docs/images/explorer.png)
+## Conclusion
 
-*The `MissionExplorer` analysis with the selected design.*
+**Prediction: 12 to 15 satellites at 700 km and 20 W, with no outage longer than 10 minutes.**
+
+| Result | Value |
+|---|---|
+| Start design: patch antenna, 550 km, 10 W | 21 satellites |
+| Best of six patch patterns, 700 km, 20 W | 18 satellites |
+| Earth-coverage antenna, 700 km, 20 W: mean gain to lowest gain | 12 to 15 satellites |
+
+Three changes together solve the conflict between antenna gain and contact time: antenna, altitude and power. The recorded passes agree with an Earth-coverage pattern, but no flight data checks the number of satellites. The result is for clear sky. In constant rain of 10 mm/h, the mission needs 18 satellites.
+<!-- story:end -->
 
 ## Start
 
@@ -46,20 +93,15 @@ size_mission(link; altitude_km = 700, transmit_power = 20).constellation   # 12 
 size_mission(compile_link(SatelliteGroundLink)).constellation              # the start design, 21 satellites
 ```
 
-## Add rain with an AI agent
+![The MissionExplorer page with the Earth-coverage antenna at 700 km and 20 W: 12 satellites, sliders for the design, and a map](docs/images/explorer.png)
 
-The library has a `RainLoss` component that is not in the link. Paste this into the Dyad Agent, or any coding agent that can run the Dyad compiler:
+*The `MissionExplorer` analysis with the selected design.*
 
-```text
-In RadioLinkBase, connect a RainLoss component between the atmosphere and the receiver.
-Connect the station elevation to RainLoss.
-Add a top-level parameter rain_rate with the default 10, and use it in RainLoss.
-In JPSS1GroundLink, set rain_rate to 0.
-Compile the library.
-Run the analysis MissionExplorer.
-```
+## After the rain change
 
-Then select the Earth-coverage antenna, 700 km and 20 W. The number of satellites changes from 12 to 18. The patch antenna on the page changes from 20 to 21, and the best of six patch patterns changes from 18 to 20.
+The library has a `RainLoss` component that is not in the link. The request in [Live demonstration](#live-demonstration) connects it. Any coding agent that can run the Dyad compiler can do this.
+
+Then select the Earth-coverage antenna, 700 km and 20 W on the page. The number of satellites changes from 12 to 18. The patch antenna on the page changes from 20 to 21.
 
 The tests of the NASA budgets and passes must pass after this change, because `JPSS1GroundLink` has no rain. The `mission` and `explorer` tests have fixed answers for clear sky, so expect some of them to fail.
 
@@ -84,15 +126,17 @@ Each part has one short equation. The values come from public documents, not fro
 | `GroundReceiver` | Signal + G/T − fixed losses + 228.6 dB | Receiver requirement, or the G/T that NASA measured |
 | `Demodulator` | C/N0 − 10 log10(data rate) − required Eb/N0 − implementation loss | Interface document |
 
-The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W and 550 km. These values, and the patch antenna, are our example. Every satellite of a constellation uses this same model. To try another antenna, replace `PatchAntenna` with `JPSS1Antenna`, or write a part that extends `SatelliteAntenna`.
+The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W and 550 km. These values, and the patch antenna, are our example. Every satellite of a constellation uses this same model. To try another antenna, replace `PatchAntenna` with `JPSS1Antenna`, or write a part that extends `PartialSatelliteAntenna`.
 
-| File | Content |
+| Files | Content |
 |---|---|
-| `dyad/geometry.dyad` | Orbit and ground station |
-| `dyad/radio.dyad` | Transmitter, antennas, losses, receiver, demodulator, contact recorder, rain |
-| `dyad/system.dyad` | `LinkBudget`, the complete links, and `Constellation` |
-| `dyad/analyses.dyad` | `OneDay` and `MissionExplorer` |
-| `dyad/tests.dyad` | Published link budgets and tests of each component |
+| `dyad/SatelliteOrbit.dyad`, `GroundStation.dyad` | Orbit and ground station |
+| `dyad/Transmitter.dyad` to `ContactRecorder.dyad` | One file for each radio part in the table above. `RainLoss.dyad` is extra |
+| `dyad/PartialSatelliteAntenna.dyad` | What each antenna has in common. `PatchAntenna` and `JPSS1Antenna` extend it |
+| `dyad/PartialRadioLink.dyad` | The complete link without the antenna. The three links extend it |
+| `dyad/LinkBudget.dyad`, `Constellation.dyad` | The link at one elevation, and many satellites |
+| `dyad/MissionExplorer.dyad`, `SatelliteGroundLinkTransient.dyad` | The analyses |
+| `dyad/*Test.dyad` | Published link budgets and tests of each component |
 | `src/mission/` | Constellation search and the comparison with measured passes |
 | `src/explorer/` | The explorer page |
 

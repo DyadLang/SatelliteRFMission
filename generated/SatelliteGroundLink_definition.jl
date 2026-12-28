@@ -7,9 +7,10 @@
 @doc Markdown.doc"""
    SatelliteGroundLink(; name, altitude_km, inclination_deg, raan_deg, anomaly_deg, epoch, latitude_deg, longitude_deg, transmit_power, frequency_ghz, data_rate_mbps, gt_zenith_db, required_margin_db, min_elevation_deg, __overrides)
 
-Radio link from a satellite with a simple patch antenna. This is the starting design.
+Represents the radio link of a satellite with a patch antenna, the start design.
 
-To try another antenna, replace `PatchAntenna` with a part that extends `SatelliteAntenna`.
+To try another antenna, replace `PatchAntenna` with a part that extends
+`PartialSatelliteAntenna`.
 
 ## Parameters:
 

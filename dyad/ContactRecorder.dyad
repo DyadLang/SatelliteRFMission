@@ -1,0 +1,62 @@
+"""
+Computes when the link is usable, and adds up the contact time and the data.
+
+The link is usable when the margin is at least `required_margin_db` and the satellite is
+at least `min_elevation_deg` above the horizon.
+"""
+component ContactRecorder
+  "Link margin [dB]"
+  margin = RealInput() {^margin}
+  "Elevation of the satellite [rad]"
+  elevation = RealInput() {^elevation}
+  "Usable link: 1 yes, 0 no"
+  usable = RealOutput() {^usable}
+  "Margin that the mission needs [dB]"
+  parameter required_margin_db::Real = 3.0
+  "Lowest elevation that the station uses [deg]"
+  parameter min_elevation_deg::Real = 5.0
+  "Information data rate [Mbit/s]"
+  parameter data_rate_mbps::Real = 50.0
+  "Time with a usable link [s]"
+  variable contact_time::Real
+  "Data received [Gbit]"
+  variable data_gbit::Real
+relations
+  initial contact_time = 0
+  initial data_gbit = 0
+  usable = ifelse(margin >= required_margin_db, ifelse(elevation >= deg2rad(min_elevation_deg), 1.0, 0.0), 0.0)
+  der(contact_time) = usable
+  der(data_gbit) = usable * data_rate_mbps / 1000
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/ContactRecorder.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
+  "_links": {
+    "margin": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "elevation": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 450, "y1": 950, "x2": 550, "y2": 1050},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 900, "x2": 550, "y2": 1000, "rot": 0}
+        }
+      }
+    },
+    "usable": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

@@ -1,0 +1,43 @@
+"""
+Represents the same radio link with an Earth-coverage antenna.
+
+The antenna has the pattern that NASA published for JPSS-1. All other parts are the same. The
+three antenna connections are the same in each link, because the partial antenna cannot be in
+`PartialRadioLink`.
+"""
+component SatelliteGroundLinkEarthCoverage
+  extends PartialRadioLink()
+  antenna = JPSS1Antenna() {^antenna}
+relations
+  connect(transmitter.signal_out, antenna.signal_in) {^id2}
+  connect(antenna.signal_out, free_space.signal_in) {^id3}
+  connect(station.off_nadir, antenna.off_nadir) {^id4}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLinkEarthCoverage.svg"}
+  },
+  "_links": {
+    "antenna": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 157, "y1": 200, "x2": 247, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "id2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id4": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 281, "y": 582.5}, {"x": 281, "y": 430}, {"x": 202.0, "y": 430}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

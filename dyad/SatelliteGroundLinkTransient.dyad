@@ -1,0 +1,6 @@
+"Simulates one satellite for one day, to show when the station has a usable link."
+analysis SatelliteGroundLinkTransient
+  extends TransientAnalysis(stop = 86400, dtmax = 30, saveat = 10)
+  model = SatelliteGroundLink()
+relations
+end

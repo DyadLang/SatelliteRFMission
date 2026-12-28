@@ -1,0 +1,27 @@
+"Represents the satellite transmitter and the power that reaches its antenna."
+component Transmitter
+  "Power at the antenna input [dBW]"
+  signal_out = RealOutput() {^signal_out}
+  "Transmitter output power [W]"
+  parameter power::Power = 10.0
+  "Loss between the transmitter and the antenna [dB]"
+  parameter circuit_loss_db::Real = 2.0
+relations
+  signal_out = 10 * log10(power) - circuit_loss_db
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/Transmitter.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
+  "_links": {
+    "signal_out": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

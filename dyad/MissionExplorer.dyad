@@ -1,0 +1,12 @@
+"""
+Finds how many satellites the mission needs when the antenna or a slider changes.
+
+The sliders start at the values in the model. A part that you add to `PartialRadioLink` is in both
+models, so its effect shows here.
+"""
+analysis MissionExplorer
+  extends PartialMissionExplorerAnalysis()
+  model = SatelliteGroundLink()
+  alternative = SatelliteGroundLinkEarthCoverage()
+relations
+end

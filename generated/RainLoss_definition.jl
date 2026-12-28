@@ -7,11 +7,12 @@
 @doc Markdown.doc"""
    RainLoss(; name, rain_rate, rain_height_km, longest_path_km, k, alpha, smallest_sin, rain_temperature, station_noise, __overrides)
 
-Extra loss in rain. Put it between the atmosphere and the receiver.
+Computes the signal loss and the extra noise in rain.
 
-The loss for each kilometer is k * rate^alpha (ITU-R P.838-3, about 8 GHz). The path in rain
-is the rain height divided by sin(elevation), and not longer than `longest_path_km`. This is a
-simple worst-case estimate, not the full ITU-R P.618 method.
+Put it between the atmosphere and the receiver. The loss for each kilometer is k *
+rate^alpha (ITU-R P.838-3, about 8 GHz). The path in rain is the rain height divided by
+sin(elevation), and not longer than `longest_path_km`. This is a simple worst-case estimate,
+not the full ITU-R P.618 method.
 
 Rain also sends noise into the ground antenna. The noise temperature increases by
 Tr (1 - 1/L), where L is the loss as a ratio. The output level includes this as an equal loss,

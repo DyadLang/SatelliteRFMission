@@ -7,9 +7,9 @@
 @doc Markdown.doc"""
    AntennaAndRainTest(; name, __overrides)
 
-Antenna patterns and rain loss.
+Tests the two antenna patterns and the rain loss against calculated values.
 
-By hand: patch at 60 degrees, 7 + 20 log10(0.5) = 0.979 dBi. JPSS-1 pattern straight down,
+Expected values: patch at 60 degrees, 7 + 20 log10(0.5) = 0.979 dBi. JPSS-1 pattern straight down,
 -5.48 dBi.
 Rain, 10 mm/h at 30 degrees: 0.0043 x 10^1.37 = 0.1008 dB/km, times 4/sin(30) = 8 km = 0.806 dB.
 Rain noise: 275 K x (1 - 10^-0.0806) = 46.6 K on 150 K: 10 log10(1 + 46.6/150) = 1.175 dB.
@@ -19,7 +19,7 @@ Output: 0 - 0.806 - 1.175 = -1.981 dBW.
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `clock`         |                          | --  |
+| `clock`         | Time marker. The solver needs a state, and these parts have none.                         | --  |
 """
 @component function AntennaAndRainTest(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -58,7 +58,7 @@ Output: 0 - 0.806 - 1.175 = -1.981 dBW.
   ### Final Path Parameters
 
   ### Variables (declarations)
-  append!(__vars, @variables (clock(t)::Real))
+  append!(__vars, @variables (clock(t)::Real), [description = "Time marker. The solver needs a state, and these parts have none."])
 
   ### Variables (assignments)
   __ovr_clock = pop!(__overrides, "clock", nothing); isnothing(__ovr_clock) || push!(__eqs, clock ~ __ovr_clock)

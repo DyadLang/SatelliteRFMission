@@ -1,0 +1,75 @@
+"""
+Tests the two antenna patterns and the rain loss against calculated values.
+
+Expected values: patch at 60 degrees, 7 + 20 log10(0.5) = 0.979 dBi. JPSS-1 pattern straight down,
+-5.48 dBi.
+Rain, 10 mm/h at 30 degrees: 0.0043 x 10^1.37 = 0.1008 dB/km, times 4/sin(30) = 8 km = 0.806 dB.
+Rain noise: 275 K x (1 - 10^-0.0806) = 46.6 K on 150 K: 10 log10(1 + 46.6/150) = 1.175 dB.
+Output: 0 - 0.806 - 1.175 = -1.981 dBW.
+"""
+test component AntennaAndRainTest
+  patch = PatchAntenna() {^patch}
+  jpss1 = JPSS1Antenna() {^jpss1}
+  rain = RainLoss() {^rain}
+  "Time marker. The solver needs a state, and these parts have none."
+  variable clock::Real
+relations
+  initial clock = 0
+  der(clock) = 1
+  patch.signal_in = 0
+  jpss1.signal_in = 0
+  rain.signal_in = 0
+  patch.off_nadir = deg2rad(60)
+  jpss1.off_nadir = 0
+  rain.elevation = deg2rad(30)
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/AntennaAndRainTest.svg"},
+    "tests": {
+      "calculated": {
+        "stop": 1,
+        "solver": "Auto",
+        "atol": {
+          "patch.gain_dbi": 0.001,
+          "jpss1.gain_dbi": 0.001,
+          "rain.loss_db": 0.001,
+          "rain.noise_db": 0.002,
+          "rain.signal_out": 0.003
+        },
+        "expect": {
+          "final": {
+            "patch.gain_dbi": 0.979,
+            "jpss1.gain_dbi": -5.48,
+            "rain.loss_db": 0.806,
+            "rain.noise_db": 1.175,
+            "rain.signal_out": -1.981
+          }
+        }
+      }
+    }
+  },
+  "_links": {
+    "patch": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 100, "y1": 400, "x2": 300, "y2": 600, "rot": 0}
+        }
+      }
+    },
+    "jpss1": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 400, "y1": 400, "x2": 600, "y2": 600, "rot": 0}
+        }
+      }
+    },
+    "rain": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 700, "y1": 400, "x2": 900, "y2": 600, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

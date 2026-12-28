@@ -7,7 +7,7 @@
 @doc Markdown.doc"""
    Transmitter(; name, power, circuit_loss_db, __overrides)
 
-Satellite radio transmitter: the power that reaches the antenna.
+Represents the satellite transmitter and the power that reaches its antenna.
 
 ## Parameters:
 

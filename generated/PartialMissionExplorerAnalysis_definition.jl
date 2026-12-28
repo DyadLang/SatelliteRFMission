@@ -5,9 +5,9 @@
 
 
 using DyadInterface
-using SatelliteRFMission: AbstractMissionExplorerAnalysisSpec, MissionExplorerAnalysisSpec
-@kwdef struct MissionExplorerAnalysis__Spec <: AbstractMissionExplorerAnalysisSpec
-  name::Symbol = :MissionExplorerAnalysis
+using SatelliteRFMission: AbstractPartialMissionExplorerAnalysisSpec, PartialMissionExplorerAnalysisSpec
+@kwdef struct PartialMissionExplorerAnalysis__Spec <: AbstractPartialMissionExplorerAnalysisSpec
+  name::Symbol = :PartialMissionExplorerAnalysis
   __overrides::Dict{SymbolicT, SymbolicT} = Dict{SymbolicT, SymbolicT}()
   # Name of the first antenna on the page
   var"model_name"::String = "Patch"
@@ -24,24 +24,24 @@ using SatelliteRFMission: AbstractMissionExplorerAnalysisSpec, MissionExplorerAn
   __system::System
 end
 
-function __dyad_base_analysis_spec(spec::MissionExplorerAnalysis__Spec)
+function __dyad_base_analysis_spec(spec::PartialMissionExplorerAnalysis__Spec)
   overrides = Dict{SymbolicT, SymbolicT}()
   no_namespace_model = toggle_namespacing(spec.model, false)
   
   no_namespace_alternative = toggle_namespacing(spec.alternative, false)
   
   merge!(overrides, spec.__overrides)
-  MissionExplorerAnalysisSpec(;
+  PartialMissionExplorerAnalysisSpec(;
     name=spec.name, overrides, __system=spec.__system, var"model"=spec.var"model", var"alternative"=spec.var"alternative"
   )
 end
 
-function DyadInterface.run_analysis(spec::MissionExplorerAnalysis__Spec)
+function DyadInterface.run_analysis(spec::PartialMissionExplorerAnalysis__Spec)
   run_analysis(__dyad_base_analysis_spec(spec))
 end
 
-function DyadInterface.setup_analysis(spec::MissionExplorerAnalysis__Spec; kwargs...)
+function DyadInterface.setup_analysis(spec::PartialMissionExplorerAnalysis__Spec; kwargs...)
   DyadInterface.setup_analysis(__dyad_base_analysis_spec(spec); kwargs...)
 end
 
-export MissionExplorerAnalysis__Spec
+export PartialMissionExplorerAnalysis__Spec

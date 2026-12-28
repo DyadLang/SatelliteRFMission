@@ -1,0 +1,106 @@
+"""
+Computes a link budget at one elevation, without an orbit.
+
+The default values are the public JPSS-1 budget at 5 degrees elevation (470-REF-00184 Rev A,
+Figure A-1). Its published margin is 1.18 dB.
+"""
+component LinkBudget
+  transmitter = Transmitter(power = transmit_power, circuit_loss_db = circuit_loss_db) {^transmitter}
+  antenna = PatchAntenna(peak_gain_dbi = antenna_gain_dbi, rolloff = 0) {^antenna}
+  free_space = FreeSpacePath(frequency_ghz = frequency_ghz) {^free_space}
+  atmosphere = Atmosphere(zenith_loss_db = zenith_loss_db) {^atmosphere}
+  receiver = GroundReceiver(gt_zenith_db = gt_zenith_db, gt_slope_db = gt_slope_db, fixed_loss_db = fixed_loss_db) {^receiver}
+  demodulator = Demodulator(data_rate_mbps = data_rate_mbps, required_ebn0_db = required_ebn0_db, implementation_loss_db = implementation_loss_db) {^demodulator}
+  "Elevation of the satellite [deg]"
+  parameter elevation_deg::Real = 5.0
+  "Distance to the satellite [km]"
+  parameter range_km::Real = 2835.0
+  "Transmitter output power [W]"
+  parameter transmit_power::Power = 7.8
+  "Loss between the transmitter and the antenna [dB]"
+  parameter circuit_loss_db::Real = 2.0
+  "Antenna gain towards the station [dBi]"
+  parameter antenna_gain_dbi::Real = 5.5
+  "Carrier frequency [GHz]"
+  parameter frequency_ghz::Real = 7.812
+  "Atmosphere loss straight up [dB]"
+  parameter zenith_loss_db::Real = 0.318
+  "Fixed losses: polarization, multipath and pointing [dB]"
+  parameter fixed_loss_db::Real = 1.46
+  "G/T straight up [dB/K]"
+  parameter gt_zenith_db::Real = 23.66
+  "Decrease of G/T for each extra thickness of atmosphere [dB]"
+  parameter gt_slope_db::Real = 0.0917
+  "Information data rate [Mbit/s]: 15 x 223/255"
+  parameter data_rate_mbps::Real = 13.1176
+  "Eb/N0 that the code needs [dB]"
+  parameter required_ebn0_db::Real = 4.4
+  "Loss of the real modulator and demodulator [dB]"
+  parameter implementation_loss_db::Real = 2.5
+  "Time marker. A link budget has no states, and the solver needs one."
+  variable clock::Real
+relations
+  initial clock = 0
+  der(clock) = 1
+  antenna.off_nadir = 0
+  free_space.range = 1000 * range_km
+  atmosphere.elevation = deg2rad(elevation_deg)
+  receiver.elevation = deg2rad(elevation_deg)
+  connect(transmitter.signal_out, antenna.signal_in) {^id7}
+  connect(antenna.signal_out, free_space.signal_in) {^id8}
+  connect(free_space.signal_out, atmosphere.signal_in) {^id9}
+  connect(atmosphere.signal_out, receiver.signal_in) {^id10}
+  connect(receiver.cn0, demodulator.cn0) {^id11}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/LinkBudget.svg"}},
+  "_links": {
+    "transmitter": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 80, "y1": 300, "x2": 170, "y2": 390, "rot": 0}
+        }
+      }
+    },
+    "antenna": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 225, "y1": 300, "x2": 315, "y2": 390, "rot": 0}
+        }
+      }
+    },
+    "free_space": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 370, "y1": 300, "x2": 460, "y2": 390, "rot": 0}
+        }
+      }
+    },
+    "atmosphere": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 515, "y1": 300, "x2": 605, "y2": 390, "rot": 0}
+        }
+      }
+    },
+    "receiver": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 660, "y1": 300, "x2": 750, "y2": 390, "rot": 0}
+        }
+      }
+    },
+    "demodulator": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 805, "y1": 300, "x2": 895, "y2": 390, "rot": 0}
+        }
+      }
+    },
+    "id7": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id8": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id9": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id10": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id11": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

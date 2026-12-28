@@ -1,0 +1,40 @@
+"""
+Represents the radio link of a satellite with a patch antenna, the start design.
+
+To try another antenna, replace `PatchAntenna` with a part that extends
+`PartialSatelliteAntenna`.
+"""
+component SatelliteGroundLink
+  extends PartialRadioLink()
+  antenna = PatchAntenna() {^antenna}
+relations
+  connect(transmitter.signal_out, antenna.signal_in) {^id2}
+  connect(antenna.signal_out, free_space.signal_in) {^id3}
+  connect(station.off_nadir, antenna.off_nadir) {^id4}
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLink.svg"}},
+  "_links": {
+    "antenna": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 157, "y1": 200, "x2": 247, "y2": 290, "rot": 0}
+        }
+      }
+    },
+    "id2": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}},
+    "id4": {
+      "Dyad": {
+        "edges": [
+          {
+            "S": 1,
+            "M": [{"x": 281, "y": 582.5}, {"x": 281, "y": 430}, {"x": 202.0, "y": 430}],
+            "E": 2
+          }
+        ],
+        "renderStyle": "standard"
+      }
+    }
+  }
+}
+end

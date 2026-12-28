@@ -1,0 +1,28 @@
+"Computes the number of satellites in contact and the time when none has a usable link."
+component ConstellationCoverage
+  "Usable link of each satellite: 1 yes, 0 no"
+  usable = [RealInput() for i in 1:N] {^usable}
+  "Number of satellites"
+  structural parameter N::Integer = 4
+  "Number of satellites with a usable link"
+  variable in_contact::Real
+  "Total time with no usable link [s]"
+  variable outage_time::Real
+relations
+  initial outage_time = 0
+  in_contact = sum(usable)
+  der(outage_time) = ifelse(in_contact < 0.5, 1.0, 0.0)
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/ConstellationCoverage.svg"}},
+  "_links": {
+    "usable": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

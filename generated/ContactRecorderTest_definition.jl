@@ -7,9 +7,9 @@
 @doc Markdown.doc"""
    ContactRecorderTest(; name, __overrides)
 
-Contact time and data.
+Tests the contact time and the data for constant and changing margins.
 
-By hand: with 4 dB margin and 3 dB required, the link is usable for the full 100 s, so
+Expected values: with 4 dB margin and 3 dB required, the link is usable for the full 100 s, so
 50 Mbit/s gives 5 Gbit. With 2 dB there is no contact. At 2.9 degrees elevation (0.05 rad) there
 is no contact, because the lowest permitted elevation is 5 degrees. A margin that increases by
 0.04 dB each second reaches 3 dB after 75 s, so the contact time is 25 s.
@@ -18,7 +18,7 @@ is no contact, because the lowest permitted elevation is 5 degrees. A margin tha
 
 | Name         | Description                         | Units  | 
 | ------------ | ----------------------------------- | ------ |
-| `clock`         |                          | --  |
+| `clock`         | Time marker. The solver needs a state, and these parts have none.                         | --  |
 """
 @component function ContactRecorderTest(; name = nothing, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
@@ -57,7 +57,7 @@ is no contact, because the lowest permitted elevation is 5 degrees. A margin tha
   ### Final Path Parameters
 
   ### Variables (declarations)
-  append!(__vars, @variables (clock(t)::Real))
+  append!(__vars, @variables (clock(t)::Real), [description = "Time marker. The solver needs a state, and these parts have none."])
 
   ### Variables (assignments)
   __ovr_clock = pop!(__overrides, "clock", nothing); isnothing(__ovr_clock) || push!(__eqs, clock ~ __ovr_clock)

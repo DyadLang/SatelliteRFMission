@@ -1,0 +1,79 @@
+"""
+Computes the signal loss and the extra noise in rain.
+
+Put it between the atmosphere and the receiver. The loss for each kilometer is k *
+rate^alpha (ITU-R P.838-3, about 8 GHz). The path in rain is the rain height divided by
+sin(elevation), and not longer than `longest_path_km`. This is a simple worst-case estimate,
+not the full ITU-R P.618 method.
+
+Rain also sends noise into the ground antenna. The noise temperature increases by
+Tr (1 - 1/L), where L is the loss as a ratio. The output level includes this as an equal loss,
+so the receiver needs no change. The default `Atmosphere` already has a small part for light rain.
+"""
+component RainLoss
+  "Signal level above the rain [dBW]"
+  signal_in = RealInput() {^signal_in}
+  "Elevation of the satellite [rad]"
+  elevation = RealInput() {^elevation}
+  "Signal level at the ground, minus the effect of the rain noise [dBW]"
+  signal_out = RealOutput() {^signal_out}
+  "Rain rate [mm/h]"
+  parameter rain_rate::Real = 10.0
+  "Height of the rain above the station [km]"
+  parameter rain_height_km::Real = 4.0
+  "Longest path in rain [km]"
+  parameter longest_path_km::Real = 20.0
+  "Coefficient k"
+  parameter k::Real = 0.0043
+  "Exponent alpha"
+  parameter alpha::Real = 1.37
+  "Smallest sin(elevation) for the path, to prevent a division by zero"
+  parameter smallest_sin::Real = 0.05
+  "Physical temperature of the rain [K]"
+  parameter rain_temperature::Temperature = 275.0
+  "Noise temperature of the ground station in clear sky [K]"
+  parameter station_noise::Temperature = 150.0
+  "Path in rain [km]"
+  variable path_km::Real
+  "Loss in rain [dB]"
+  variable loss_db::Real
+  "Equal loss from the rain noise [dB]"
+  variable noise_db::Real
+relations
+  path_km = min(rain_height_km / max(sin(elevation), smallest_sin), longest_path_km)
+  loss_db = k * rain_rate ^ alpha * path_km
+  noise_db = 10 * log10(1 + rain_temperature * (1 - 10 ^ (-loss_db / 10)) / station_noise)
+  signal_out = signal_in - loss_db - noise_db
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/RainLoss.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
+  "_links": {
+    "signal_in": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "elevation": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 450, "y1": 950, "x2": 550, "y2": 1050},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 900, "x2": 550, "y2": 1000, "rot": 0}
+        }
+      }
+    },
+    "signal_out": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

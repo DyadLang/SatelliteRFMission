@@ -1,0 +1,47 @@
+"""
+Represents a Walker constellation of equal radio links and one ground station.
+
+The orbit planes are at equal distances around the equator. Each plane has N/planes
+satellites. `phasing` is the Walker number F: the satellites in the next plane are
+360 F/N degrees farther along the orbit.
+
+This model checks the fast search in one simulation (`test/runtests.jl`).
+"""
+component Constellation
+  satellites = [SatelliteGroundLinkEarthCoverage(altitude_km = altitude_km, inclination_deg = inclination_deg, raan_deg = 360 / planes * floor((i - 1) * planes / N), anomaly_deg = 360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)) for i in 1:N] {^satellites}
+  coverage = ConstellationCoverage(N = N) {^coverage}
+  "Number of satellites"
+  structural parameter N::Integer = 18
+  "Number of orbit planes"
+  parameter planes::Real = 3
+  "Walker phasing number F"
+  parameter phasing::Real = 0
+  "Orbit altitude [km]"
+  parameter altitude_km::Real = 550.0
+  "Orbit inclination [deg]"
+  parameter inclination_deg::Real = 25.0
+relations
+  for i in 1:N
+    connect(satellites[i].usable, coverage.usable[i]) {^id3}
+  end
+metadata {
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Constellation.svg"}},
+  "_links": {
+    "satellites": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 200, "y1": 300, "x2": 350, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "coverage": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 550, "y1": 300, "x2": 700, "y2": 450, "rot": 0}
+        }
+      }
+    },
+    "id3": {"Dyad": {"edges": [{"S": 1, "M": [], "E": 2}], "renderStyle": "standard"}}
+  }
+}
+end

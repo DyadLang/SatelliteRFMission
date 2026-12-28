@@ -7,9 +7,11 @@
 @doc Markdown.doc"""
    SatelliteGroundLinkEarthCoverage(; name, altitude_km, inclination_deg, raan_deg, anomaly_deg, epoch, latitude_deg, longitude_deg, transmit_power, frequency_ghz, data_rate_mbps, gt_zenith_db, required_margin_db, min_elevation_deg, __overrides)
 
-The same radio link with an Earth-coverage antenna: the pattern that NASA published for JPSS-1.
-Only the antenna is different. The three antenna connections are the same in each link, because
-the partial antenna cannot be in `RadioLinkBase`.
+Represents the same radio link with an Earth-coverage antenna.
+
+The antenna has the pattern that NASA published for JPSS-1. All other parts are the same. The
+three antenna connections are the same in each link, because the partial antenna cannot be in
+`PartialRadioLink`.
 
 ## Parameters:
 

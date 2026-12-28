@@ -6,8 +6,8 @@
 
 __dyad_run_test_case!(
   SatelliteRFMission.ContactRecorderTest,
-  "by_hand for SatelliteRFMission.ContactRecorderTest";
-  case_name="by_hand",
+  "calculated for SatelliteRFMission.ContactRecorderTest";
+  case_name="calculated",
   component_stem="ContactRecorderTest",
   module_path=String[],
   start=0e+0,

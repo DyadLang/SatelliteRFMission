@@ -1,0 +1,63 @@
+"""
+Computes the carrier-to-noise density C/N0 of a ground antenna and receiver.
+
+C/N0 = signal level + G/T - fixed losses - 10 log10(k), where k is the Boltzmann constant.
+G/T is lower near the horizon, because the antenna sees more warm air there. The default
+values follow the G/T of the JPSS-1 receiver requirement: 22.7 dB/K at 5 degrees and
+23.66 dB/K straight up.
+"""
+component GroundReceiver
+  "Signal level at the ground [dBW]"
+  signal_in = RealInput() {^signal_in}
+  "Elevation of the satellite [rad]"
+  elevation = RealInput() {^elevation}
+  "Carrier-to-noise density [dB-Hz]"
+  cn0 = RealOutput() {^cn0}
+  "G/T straight up [dB/K]"
+  parameter gt_zenith_db::Real = 23.66
+  "Decrease of G/T for each extra thickness of atmosphere [dB]"
+  parameter gt_slope_db::Real = 0.0917
+  "Fixed losses: polarization, multipath and pointing of the ground antenna [dB]"
+  parameter fixed_loss_db::Real = 1.46
+  "Elevation below which G/T stays constant [deg]"
+  parameter lowest_elevation_deg::Real = 3.0
+  "Boltzmann constant [dBW/K/Hz]"
+  parameter boltzmann_db::Real = -228.6
+  "G/T at this elevation [dB/K]"
+  variable gt_db::Real
+relations
+  gt_db = gt_zenith_db - gt_slope_db * (1 / max(sin(elevation), sin(deg2rad(lowest_elevation_deg))) - 1)
+  cn0 = signal_in + gt_db - fixed_loss_db - boltzmann_db
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/GroundReceiver.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
+  "_links": {
+    "signal_in": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": -50, "y1": 450, "x2": 50, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 0, "y1": 450, "x2": 100, "y2": 550, "rot": 0}
+        }
+      }
+    },
+    "elevation": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 450, "y1": 950, "x2": 550, "y2": 1050},
+          "diagram": {"iconName": "default", "x1": 450, "y1": 900, "x2": 550, "y2": 1000, "rot": 0}
+        }
+      }
+    },
+    "cn0": {
+      "Dyad": {
+        "placement": {
+          "icon": {"x1": 950, "y1": 450, "x2": 1050, "y2": 550},
+          "diagram": {"iconName": "default", "x1": 900, "y1": 450, "x2": 1000, "y2": 550, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

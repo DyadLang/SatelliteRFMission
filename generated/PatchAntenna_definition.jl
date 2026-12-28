@@ -7,9 +7,10 @@
 @doc Markdown.doc"""
    PatchAntenna(; name, peak_gain_dbi, rolloff, smallest_cos, __overrides)
 
-Simple patch antenna. The gain is highest straight down and decreases as cos^n of the angle.
+Represents a patch antenna with a gain that decreases as cos^n of the angle from nadir.
 
-With `rolloff = 0` the gain is the same at all angles, which is useful for link budgets.
+The gain is highest straight down. With `rolloff = 0` the gain is the same at all angles, which
+is useful for link budgets.
 
 ## Parameters:
 

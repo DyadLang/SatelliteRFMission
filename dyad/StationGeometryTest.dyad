@@ -1,0 +1,63 @@
+"""
+Tests the station angles for a satellite straight above and one 90 degrees away.
+
+Expected values: straight above, the elevation is 90 degrees, the distance is the altitude (550 km)
+and the angle at the satellite is 0. The other station sees the satellite below its horizon:
+elevation = -atan(6378.137/6928.137) = -42.63 degrees.
+"""
+test component StationGeometryTest
+  under = GroundStation(latitude_deg = 0, longitude_deg = 0) {^under}
+  away = GroundStation(latitude_deg = 0, longitude_deg = 90) {^away}
+  "Time marker. The solver needs a state, and these parts have none."
+  variable clock::Real
+relations
+  initial clock = 0
+  der(clock) = 1
+  under.x = 6928137
+  under.y = 0
+  under.z = 0
+  away.x = 6928137
+  away.y = 0
+  away.z = 0
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/StationGeometryTest.svg"},
+    "tests": {
+      "calculated": {
+        "stop": 1,
+        "solver": "Auto",
+        "atol": {
+          "under.elevation": 1e-6,
+          "under.range": 0.01,
+          "under.off_nadir": 1e-6,
+          "away.elevation": 0.0001
+        },
+        "expect": {
+          "final": {
+            "under.elevation": 1.5707963,
+            "under.range": 550000,
+            "under.off_nadir": 0,
+            "away.elevation": -0.7441
+          }
+        }
+      }
+    }
+  },
+  "_links": {
+    "under": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 200, "y1": 400, "x2": 400, "y2": 600, "rot": 0}
+        }
+      }
+    },
+    "away": {
+      "Dyad": {
+        "placement": {
+          "diagram": {"iconName": "default", "x1": 600, "y1": 400, "x2": 800, "y2": 600, "rot": 0}
+        }
+      }
+    }
+  }
+}
+end

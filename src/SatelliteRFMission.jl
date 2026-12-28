@@ -1,6 +1,6 @@
 """
-A satellite radio link in Dyad, checked against public NASA data, and the constellation that a
-mission needs with it.
+A satellite radio link in Dyad, checked against public NASA data, and the constellation that
+a mission needs with it.
 """
 module SatelliteRFMission
 
@@ -21,7 +21,8 @@ include("mission/validation.jl")
 include("explorer/explorer.jl")
 
 export CompiledLink, compile_link, parameter_value, fly, link_curve, usable_elevations,
-    WalkerConstellation, walker_elements, smallest_constellation, size_mission, fly_constellation,
+    WalkerConstellation, walker_elements, smallest_constellation, size_mission,
+    fly_constellation,
     longest_outage, JPSS1_PASSES, MEASURED_PASSES, measured_pass, compare_pass,
     antenna_table
 
