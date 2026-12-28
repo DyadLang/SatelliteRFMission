@@ -59,7 +59,7 @@ Compile the library.
 Run the analysis MissionExplorer.
 ```
 
-Then select the Earth-coverage antenna, 700 km and 20 W. The number of satellites changes from 12 to 18. The best patch changes from 18 to 20.
+Then select the Earth-coverage antenna, 700 km and 20 W. The number of satellites changes from 12 to 18. The patch antenna on the page changes from 20 to 21, and the best of six patch patterns changes from 18 to 20.
 
 The tests of the NASA budgets and passes must pass after this change, because `JPSS1GroundLink` has no rain. The `mission` and `explorer` tests have fixed answers for clear sky, so expect some of them to fail.
 
