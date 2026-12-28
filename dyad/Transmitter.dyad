@@ -9,7 +9,10 @@ component Transmitter
 relations
   signal_out = 10 * log10(power) - circuit_loss_db
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Transmitter.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/Transmitter.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
   "_links": {
     "signal_out": {
       "Dyad": {

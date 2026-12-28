@@ -29,7 +29,10 @@ relations
   gt_db = gt_zenith_db - gt_slope_db * (1 / max(sin(elevation), sin(deg2rad(lowest_elevation_deg))) - 1)
   cn0 = signal_in + gt_db - fixed_loss_db - boltzmann_db
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/GroundReceiver.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/GroundReceiver.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
   "_links": {
     "signal_in": {
       "Dyad": {

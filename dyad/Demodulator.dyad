@@ -17,7 +17,10 @@ component Demodulator
 relations
   margin = cn0 - 10 * log10(data_rate_mbps * 1e6) - required_ebn0_db - implementation_loss_db
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Demodulator.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/Demodulator.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
   "_links": {
     "cn0": {
       "Dyad": {

@@ -15,5 +15,10 @@ component JPSS1Antenna
   extends PartialSatelliteAntenna()
 relations
   gain_dbi = jpss1_antenna_gain(rad2deg(off_nadir))
-metadata {"Dyad": {"icons": {"default": "dyad://SatelliteRFMission/JPSS1Antenna.svg"}}}
+metadata {
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/JPSS1Antenna.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  }
+}
 end

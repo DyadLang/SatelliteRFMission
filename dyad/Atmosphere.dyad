@@ -22,7 +22,10 @@ relations
   loss_db = zenith_loss_db / max(sin(elevation), sin(deg2rad(lowest_elevation_deg)))
   signal_out = signal_in - loss_db
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Atmosphere.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMission/Atmosphere.svg"},
+    "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
+  },
   "_links": {
     "signal_in": {
       "Dyad": {
