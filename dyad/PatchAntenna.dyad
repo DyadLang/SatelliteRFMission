@@ -16,7 +16,7 @@ relations
   gain_dbi = peak_gain_dbi + 10 * rolloff * log10(max(cos(off_nadir), smallest_cos))
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/PatchAntenna.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/PatchAntenna.svg"},
     "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
   }
 }

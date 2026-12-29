@@ -58,9 +58,9 @@ The model calculates the path loss, G/T, C/N0 and margin.
   __constants = Any[]
 
   ### Components
-  # Subcomponent budget of type SatelliteRFMission.LinkBudget
+  # Subcomponent budget of type SatelliteRFMissionDemo.LinkBudget
   __sub_budget_overrides = __pop_subcomponent_overrides!(__overrides, "budget")
-  push!(__systems, @named budget = SatelliteRFMission.LinkBudget(; __overrides = __sub_budget_overrides))
+  push!(__systems, @named budget = SatelliteRFMissionDemo.LinkBudget(; __overrides = __sub_budget_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

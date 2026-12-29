@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  SatelliteRFMission.AquaBudget5Test,
-  "published for SatelliteRFMission.AquaBudget5Test";
+  SatelliteRFMissionDemo.AquaBudget5Test,
+  "published for SatelliteRFMissionDemo.AquaBudget5Test";
   case_name="published",
   component_stem="AquaBudget5Test",
   module_path=String[],

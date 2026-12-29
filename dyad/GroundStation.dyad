@@ -50,7 +50,7 @@ relations
   # The angle between the satellite-to-center and satellite-to-station vectors
   off_nadir = acos(clamp((x * dx + y * dy + z * dz) / (range * sqrt(x ^ 2 + y ^ 2 + z ^ 2)), -1.0, 1.0))
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/GroundStation.svg"}},
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMissionDemo/GroundStation.svg"}},
   "_links": {
     "x": {
       "Dyad": {

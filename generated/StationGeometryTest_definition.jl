@@ -67,12 +67,12 @@ elevation = -atan(6378.137/6928.137) = -42.63 degrees.
   __constants = Any[]
 
   ### Components
-  # Subcomponent under of type SatelliteRFMission.GroundStation
+  # Subcomponent under of type SatelliteRFMissionDemo.GroundStation
   __sub_under_overrides = __pop_subcomponent_overrides!(__overrides, "under")
-  push!(__systems, @named under = SatelliteRFMission.GroundStation(; latitude_deg=Float64(0), longitude_deg=Float64(0), __overrides = __sub_under_overrides))
-  # Subcomponent away of type SatelliteRFMission.GroundStation
+  push!(__systems, @named under = SatelliteRFMissionDemo.GroundStation(; latitude_deg=Float64(0), longitude_deg=Float64(0), __overrides = __sub_under_overrides))
+  # Subcomponent away of type SatelliteRFMissionDemo.GroundStation
   __sub_away_overrides = __pop_subcomponent_overrides!(__overrides, "away")
-  push!(__systems, @named away = SatelliteRFMission.GroundStation(; latitude_deg=Float64(0), longitude_deg=Float64(90), __overrides = __sub_away_overrides))
+  push!(__systems, @named away = SatelliteRFMissionDemo.GroundStation(; latitude_deg=Float64(0), longitude_deg=Float64(90), __overrides = __sub_away_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

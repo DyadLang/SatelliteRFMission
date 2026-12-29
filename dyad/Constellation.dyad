@@ -25,7 +25,7 @@ relations
     connect(satellites[i].usable, coverage.usable[i]) {^id3}
   end
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/Constellation.svg"}},
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMissionDemo/Constellation.svg"}},
   "_links": {
     "satellites": {
       "Dyad": {

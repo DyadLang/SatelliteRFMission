@@ -24,7 +24,7 @@ relations
   rain.elevation = deg2rad(30)
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/AntennaAndRainTest.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/AntennaAndRainTest.svg"},
     "tests": {
       "calculated": {
         "stop": 1,

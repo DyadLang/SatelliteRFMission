@@ -133,33 +133,33 @@ To try another antenna, replace `PatchAntenna` with a part that extends
   __constants = Any[]
 
   ### Components
-  # Subcomponent orbit of type SatelliteRFMission.SatelliteOrbit
+  # Subcomponent orbit of type SatelliteRFMissionDemo.SatelliteOrbit
   __sub_orbit_overrides = __pop_subcomponent_overrides!(__overrides, "orbit")
-  push!(__systems, @named orbit = SatelliteRFMission.SatelliteOrbit(; altitude_km=altitude_km, inclination_deg=inclination_deg, raan_deg=raan_deg, anomaly_deg=anomaly_deg, epoch=epoch, __symbol_overrides(__sub_orbit_overrides)...))
-  # Subcomponent station of type SatelliteRFMission.GroundStation
+  push!(__systems, @named orbit = SatelliteRFMissionDemo.SatelliteOrbit(; altitude_km=altitude_km, inclination_deg=inclination_deg, raan_deg=raan_deg, anomaly_deg=anomaly_deg, epoch=epoch, __symbol_overrides(__sub_orbit_overrides)...))
+  # Subcomponent station of type SatelliteRFMissionDemo.GroundStation
   __sub_station_overrides = __pop_subcomponent_overrides!(__overrides, "station")
-  push!(__systems, @named station = SatelliteRFMission.GroundStation(; latitude_deg=latitude_deg, longitude_deg=longitude_deg, __overrides = __sub_station_overrides))
-  # Subcomponent transmitter of type SatelliteRFMission.Transmitter
+  push!(__systems, @named station = SatelliteRFMissionDemo.GroundStation(; latitude_deg=latitude_deg, longitude_deg=longitude_deg, __overrides = __sub_station_overrides))
+  # Subcomponent transmitter of type SatelliteRFMissionDemo.Transmitter
   __sub_transmitter_overrides = __pop_subcomponent_overrides!(__overrides, "transmitter")
-  push!(__systems, @named transmitter = SatelliteRFMission.Transmitter(; power=transmit_power, __overrides = __sub_transmitter_overrides))
-  # Subcomponent free_space of type SatelliteRFMission.FreeSpacePath
+  push!(__systems, @named transmitter = SatelliteRFMissionDemo.Transmitter(; power=transmit_power, __overrides = __sub_transmitter_overrides))
+  # Subcomponent free_space of type SatelliteRFMissionDemo.FreeSpacePath
   __sub_free_space_overrides = __pop_subcomponent_overrides!(__overrides, "free_space")
-  push!(__systems, @named free_space = SatelliteRFMission.FreeSpacePath(; frequency_ghz=frequency_ghz, __overrides = __sub_free_space_overrides))
-  # Subcomponent atmosphere of type SatelliteRFMission.Atmosphere
+  push!(__systems, @named free_space = SatelliteRFMissionDemo.FreeSpacePath(; frequency_ghz=frequency_ghz, __overrides = __sub_free_space_overrides))
+  # Subcomponent atmosphere of type SatelliteRFMissionDemo.Atmosphere
   __sub_atmosphere_overrides = __pop_subcomponent_overrides!(__overrides, "atmosphere")
-  push!(__systems, @named atmosphere = SatelliteRFMission.Atmosphere(; __overrides = __sub_atmosphere_overrides))
-  # Subcomponent receiver of type SatelliteRFMission.GroundReceiver
+  push!(__systems, @named atmosphere = SatelliteRFMissionDemo.Atmosphere(; __overrides = __sub_atmosphere_overrides))
+  # Subcomponent receiver of type SatelliteRFMissionDemo.GroundReceiver
   __sub_receiver_overrides = __pop_subcomponent_overrides!(__overrides, "receiver")
-  push!(__systems, @named receiver = SatelliteRFMission.GroundReceiver(; gt_zenith_db=gt_zenith_db, __overrides = __sub_receiver_overrides))
-  # Subcomponent demodulator of type SatelliteRFMission.Demodulator
+  push!(__systems, @named receiver = SatelliteRFMissionDemo.GroundReceiver(; gt_zenith_db=gt_zenith_db, __overrides = __sub_receiver_overrides))
+  # Subcomponent demodulator of type SatelliteRFMissionDemo.Demodulator
   __sub_demodulator_overrides = __pop_subcomponent_overrides!(__overrides, "demodulator")
-  push!(__systems, @named demodulator = SatelliteRFMission.Demodulator(; data_rate_mbps=data_rate_mbps, __overrides = __sub_demodulator_overrides))
-  # Subcomponent recorder of type SatelliteRFMission.ContactRecorder
+  push!(__systems, @named demodulator = SatelliteRFMissionDemo.Demodulator(; data_rate_mbps=data_rate_mbps, __overrides = __sub_demodulator_overrides))
+  # Subcomponent recorder of type SatelliteRFMissionDemo.ContactRecorder
   __sub_recorder_overrides = __pop_subcomponent_overrides!(__overrides, "recorder")
-  push!(__systems, @named recorder = SatelliteRFMission.ContactRecorder(; required_margin_db=required_margin_db, min_elevation_deg=min_elevation_deg, data_rate_mbps=data_rate_mbps, __overrides = __sub_recorder_overrides))
-  # Subcomponent antenna of type SatelliteRFMission.PatchAntenna
+  push!(__systems, @named recorder = SatelliteRFMissionDemo.ContactRecorder(; required_margin_db=required_margin_db, min_elevation_deg=min_elevation_deg, data_rate_mbps=data_rate_mbps, __overrides = __sub_recorder_overrides))
+  # Subcomponent antenna of type SatelliteRFMissionDemo.PatchAntenna
   __sub_antenna_overrides = __pop_subcomponent_overrides!(__overrides, "antenna")
-  push!(__systems, @named antenna = SatelliteRFMission.PatchAntenna(; __overrides = __sub_antenna_overrides))
+  push!(__systems, @named antenna = SatelliteRFMissionDemo.PatchAntenna(; __overrides = __sub_antenna_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

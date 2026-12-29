@@ -11,7 +11,7 @@ test component JPSS1BudgetTest
 relations
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/JPSS1BudgetTest.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/JPSS1BudgetTest.svg"},
     "tests": {
       "published": {
         "stop": 1,

@@ -55,9 +55,9 @@ The published margin is 4.6 dB (GSFC 422-11-19-11).
   __constants = Any[]
 
   ### Components
-  # Subcomponent budget of type SatelliteRFMission.LinkBudget
+  # Subcomponent budget of type SatelliteRFMissionDemo.LinkBudget
   __sub_budget_overrides = __pop_subcomponent_overrides!(__overrides, "budget")
-  push!(__systems, @named budget = SatelliteRFMission.LinkBudget(; elevation_deg=Float64(71), range_km=741.3, transmit_power=25.12, circuit_loss_db=Float64(3), antenna_gain_dbi=-7.2, frequency_ghz=8.16, zenith_loss_db=Float64(0), fixed_loss_db=0.5, gt_zenith_db=22.7, gt_slope_db=Float64(0), data_rate_mbps=Float64(15), required_ebn0_db=6.8, implementation_loss_db=3.3, __overrides = __sub_budget_overrides))
+  push!(__systems, @named budget = SatelliteRFMissionDemo.LinkBudget(; elevation_deg=Float64(71), range_km=741.3, transmit_power=25.12, circuit_loss_db=Float64(3), antenna_gain_dbi=-7.2, frequency_ghz=8.16, zenith_loss_db=Float64(0), fixed_loss_db=0.5, gt_zenith_db=22.7, gt_slope_db=Float64(0), data_rate_mbps=Float64(15), required_ebn0_db=6.8, implementation_loss_db=3.3, __overrides = __sub_budget_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

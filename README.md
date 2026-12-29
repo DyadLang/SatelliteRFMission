@@ -1,6 +1,6 @@
-# SatelliteRFMission
+# SatelliteRFMissionDemo
 
-<!-- story:start sources=e9ab667cc500 body=f9e8690257e5 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=e0815a309e71 body=f9e8690257e5 - generated from deck/deck.json; edit that and build the deck again -->
 **X-Band Satellite Downlink: Antenna, Orbit and Constellation Trade Study.** Link model compared with NASA data, and constellation size.
 
 ## Problem
@@ -87,7 +87,7 @@ You need Dyad 3.6. In Dyad Studio, open this folder and run the analysis `Missio
 In Julia:
 
 ```julia
-using SatelliteRFMission
+using SatelliteRFMissionDemo
 link = compile_link(SatelliteGroundLinkEarthCoverage)
 size_mission(link; altitude_km = 700, transmit_power = 20).constellation   # 12 satellites
 size_mission(compile_link(SatelliteGroundLink)).constellation              # the start design, 21 satellites

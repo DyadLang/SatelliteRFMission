@@ -138,24 +138,24 @@ Figure A-1). Its published margin is 1.18 dB.
   __constants = Any[]
 
   ### Components
-  # Subcomponent transmitter of type SatelliteRFMission.Transmitter
+  # Subcomponent transmitter of type SatelliteRFMissionDemo.Transmitter
   __sub_transmitter_overrides = __pop_subcomponent_overrides!(__overrides, "transmitter")
-  push!(__systems, @named transmitter = SatelliteRFMission.Transmitter(; power=transmit_power, circuit_loss_db=circuit_loss_db, __overrides = __sub_transmitter_overrides))
-  # Subcomponent antenna of type SatelliteRFMission.PatchAntenna
+  push!(__systems, @named transmitter = SatelliteRFMissionDemo.Transmitter(; power=transmit_power, circuit_loss_db=circuit_loss_db, __overrides = __sub_transmitter_overrides))
+  # Subcomponent antenna of type SatelliteRFMissionDemo.PatchAntenna
   __sub_antenna_overrides = __pop_subcomponent_overrides!(__overrides, "antenna")
-  push!(__systems, @named antenna = SatelliteRFMission.PatchAntenna(; peak_gain_dbi=antenna_gain_dbi, rolloff=Float64(0), __overrides = __sub_antenna_overrides))
-  # Subcomponent free_space of type SatelliteRFMission.FreeSpacePath
+  push!(__systems, @named antenna = SatelliteRFMissionDemo.PatchAntenna(; peak_gain_dbi=antenna_gain_dbi, rolloff=Float64(0), __overrides = __sub_antenna_overrides))
+  # Subcomponent free_space of type SatelliteRFMissionDemo.FreeSpacePath
   __sub_free_space_overrides = __pop_subcomponent_overrides!(__overrides, "free_space")
-  push!(__systems, @named free_space = SatelliteRFMission.FreeSpacePath(; frequency_ghz=frequency_ghz, __overrides = __sub_free_space_overrides))
-  # Subcomponent atmosphere of type SatelliteRFMission.Atmosphere
+  push!(__systems, @named free_space = SatelliteRFMissionDemo.FreeSpacePath(; frequency_ghz=frequency_ghz, __overrides = __sub_free_space_overrides))
+  # Subcomponent atmosphere of type SatelliteRFMissionDemo.Atmosphere
   __sub_atmosphere_overrides = __pop_subcomponent_overrides!(__overrides, "atmosphere")
-  push!(__systems, @named atmosphere = SatelliteRFMission.Atmosphere(; zenith_loss_db=zenith_loss_db, __overrides = __sub_atmosphere_overrides))
-  # Subcomponent receiver of type SatelliteRFMission.GroundReceiver
+  push!(__systems, @named atmosphere = SatelliteRFMissionDemo.Atmosphere(; zenith_loss_db=zenith_loss_db, __overrides = __sub_atmosphere_overrides))
+  # Subcomponent receiver of type SatelliteRFMissionDemo.GroundReceiver
   __sub_receiver_overrides = __pop_subcomponent_overrides!(__overrides, "receiver")
-  push!(__systems, @named receiver = SatelliteRFMission.GroundReceiver(; gt_zenith_db=gt_zenith_db, gt_slope_db=gt_slope_db, fixed_loss_db=fixed_loss_db, __overrides = __sub_receiver_overrides))
-  # Subcomponent demodulator of type SatelliteRFMission.Demodulator
+  push!(__systems, @named receiver = SatelliteRFMissionDemo.GroundReceiver(; gt_zenith_db=gt_zenith_db, gt_slope_db=gt_slope_db, fixed_loss_db=fixed_loss_db, __overrides = __sub_receiver_overrides))
+  # Subcomponent demodulator of type SatelliteRFMissionDemo.Demodulator
   __sub_demodulator_overrides = __pop_subcomponent_overrides!(__overrides, "demodulator")
-  push!(__systems, @named demodulator = SatelliteRFMission.Demodulator(; data_rate_mbps=data_rate_mbps, required_ebn0_db=required_ebn0_db, implementation_loss_db=implementation_loss_db, __overrides = __sub_demodulator_overrides))
+  push!(__systems, @named demodulator = SatelliteRFMissionDemo.Demodulator(; data_rate_mbps=data_rate_mbps, required_ebn0_db=required_ebn0_db, implementation_loss_db=implementation_loss_db, __overrides = __sub_demodulator_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

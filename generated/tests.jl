@@ -17,7 +17,7 @@ end
 
 include("test_internals.jl")
 
-@testset "`SatelliteRFMission`" begin
+@testset "`SatelliteRFMissionDemo`" begin
 include("AntennaAndRainTest_test.jl")
 include("AquaBudget5Test_test.jl")
 include("AquaBudget71Test_test.jl")

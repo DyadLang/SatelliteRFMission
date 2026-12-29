@@ -1,7 +1,7 @@
 # Explore the trade space around the mission in the README, and look for cases where the
 # conclusion about the antennas changes. Run it from the package folder:
 #   julia +dyad-3.6.0 --project -t 8 scripts/explore_tradespace.jl OUTPUT_FOLDER
-using SatelliteRFMission
+using SatelliteRFMissionDemo
 
 """
     patch_link(link, n)
@@ -209,7 +209,7 @@ function run_patch_shapes(out, patch)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
-    const RFM = SatelliteRFMission
+    const RFM = SatelliteRFMissionDemo
     out, patch, coverage = mkpath(ARGS[1]), compile_link(SatelliteGroundLink),
         compile_link(SatelliteGroundLinkEarthCoverage)
     run_tradespace(out, patch, coverage)
