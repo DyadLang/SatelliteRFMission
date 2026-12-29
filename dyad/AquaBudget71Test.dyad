@@ -8,7 +8,7 @@ test component AquaBudget71Test
 relations
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/AquaBudget71Test.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/AquaBudget71Test.svg"},
     "tests": {
       "published": {
         "stop": 1,

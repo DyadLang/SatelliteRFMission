@@ -26,7 +26,7 @@ relations
   weak.elevation = 0.5
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/ContactRecorderTest.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/ContactRecorderTest.svg"},
     "tests": {
       "calculated": {
         "stop": 100,

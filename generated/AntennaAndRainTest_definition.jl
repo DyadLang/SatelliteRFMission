@@ -69,15 +69,15 @@ Output: 0 - 0.806 - 1.175 = -1.981 dBW.
   __constants = Any[]
 
   ### Components
-  # Subcomponent patch of type SatelliteRFMission.PatchAntenna
+  # Subcomponent patch of type SatelliteRFMissionDemo.PatchAntenna
   __sub_patch_overrides = __pop_subcomponent_overrides!(__overrides, "patch")
-  push!(__systems, @named patch = SatelliteRFMission.PatchAntenna(; __overrides = __sub_patch_overrides))
-  # Subcomponent jpss1 of type SatelliteRFMission.JPSS1Antenna
+  push!(__systems, @named patch = SatelliteRFMissionDemo.PatchAntenna(; __overrides = __sub_patch_overrides))
+  # Subcomponent jpss1 of type SatelliteRFMissionDemo.JPSS1Antenna
   __sub_jpss1_overrides = __pop_subcomponent_overrides!(__overrides, "jpss1")
-  push!(__systems, @named jpss1 = SatelliteRFMission.JPSS1Antenna(; __overrides = __sub_jpss1_overrides))
-  # Subcomponent rain of type SatelliteRFMission.RainLoss
+  push!(__systems, @named jpss1 = SatelliteRFMissionDemo.JPSS1Antenna(; __overrides = __sub_jpss1_overrides))
+  # Subcomponent rain of type SatelliteRFMissionDemo.RainLoss
   __sub_rain_overrides = __pop_subcomponent_overrides!(__overrides, "rain")
-  push!(__systems, @named rain = SatelliteRFMission.RainLoss(; __overrides = __sub_rain_overrides))
+  push!(__systems, @named rain = SatelliteRFMissionDemo.RainLoss(; __overrides = __sub_rain_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

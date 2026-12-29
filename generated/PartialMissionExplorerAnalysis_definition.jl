@@ -5,7 +5,7 @@
 
 
 using DyadInterface
-using SatelliteRFMission: AbstractPartialMissionExplorerAnalysisSpec, PartialMissionExplorerAnalysisSpec
+using SatelliteRFMissionDemo: AbstractPartialMissionExplorerAnalysisSpec, PartialMissionExplorerAnalysisSpec
 @kwdef struct PartialMissionExplorerAnalysis__Spec <: AbstractPartialMissionExplorerAnalysisSpec
   name::Symbol = :PartialMissionExplorerAnalysis
   __overrides::Dict{SymbolicT, SymbolicT} = Dict{SymbolicT, SymbolicT}()

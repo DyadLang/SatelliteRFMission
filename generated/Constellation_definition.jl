@@ -88,16 +88,16 @@ This model checks the fast search in one simulation (`test/runtests.jl`).
   __constants = Any[]
 
   ### Components
-  # Subcomponent satellites of type SatelliteRFMission.SatelliteGroundLinkEarthCoverage
+  # Subcomponent satellites of type SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage
   __sub_satellites_overrides = __pop_subcomponent_overrides!(__overrides, "satellites")
   satellites = System[]
   for i in 1:N
-    push!(satellites, SatelliteRFMission.SatelliteGroundLinkEarthCoverage(; altitude_km=ModelingToolkit.default_to_parentscope(altitude_km), inclination_deg=ModelingToolkit.default_to_parentscope(inclination_deg), raan_deg=ModelingToolkit.default_to_parentscope(360 / planes * floor((i - 1) * planes / N)), anomaly_deg=ModelingToolkit.default_to_parentscope(360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)), name=Symbol("satellites", "⸺", i), __overrides = __sub_satellites_overrides))
+    push!(satellites, SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage(; altitude_km=ModelingToolkit.default_to_parentscope(altitude_km), inclination_deg=ModelingToolkit.default_to_parentscope(inclination_deg), raan_deg=ModelingToolkit.default_to_parentscope(360 / planes * floor((i - 1) * planes / N)), anomaly_deg=ModelingToolkit.default_to_parentscope(360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)), name=Symbol("satellites", "⸺", i), __overrides = __sub_satellites_overrides))
   end
   append!(__systems, satellites)
-  # Subcomponent coverage of type SatelliteRFMission.ConstellationCoverage
+  # Subcomponent coverage of type SatelliteRFMissionDemo.ConstellationCoverage
   __sub_coverage_overrides = __pop_subcomponent_overrides!(__overrides, "coverage")
-  push!(__systems, @named coverage = SatelliteRFMission.ConstellationCoverage(; N=N, __overrides = __sub_coverage_overrides))
+  push!(__systems, @named coverage = SatelliteRFMissionDemo.ConstellationCoverage(; N=N, __overrides = __sub_coverage_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

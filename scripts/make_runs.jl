@@ -1,7 +1,7 @@
 # Save the results that the deck and the documents use. Run it from the package folder:
 #   julia +dyad-3.6.0 --project -t 8 scripts/make_runs.jl OUTPUT_FOLDER
-using SatelliteRFMission
-const RFM = SatelliteRFMission
+using SatelliteRFMissionDemo
+const RFM = SatelliteRFMissionDemo
 
 function write_csv(file, header, columns...)
     return open(file, "w") do io

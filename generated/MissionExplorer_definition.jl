@@ -5,7 +5,7 @@
 
 
 using DyadInterface
-using SatelliteRFMission: AbstractPartialMissionExplorerAnalysisSpec, PartialMissionExplorerAnalysisSpec
+using SatelliteRFMissionDemo: AbstractPartialMissionExplorerAnalysisSpec, PartialMissionExplorerAnalysisSpec
 @component function MissionExplorer__System(; name = nothing, var"model_name"="Patch", var"alternative_name"="Earth coverage", var"max_outage_min"=10, var"max_planes"=6, var"port"=8344, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
@@ -72,12 +72,12 @@ using SatelliteRFMission: AbstractPartialMissionExplorerAnalysisSpec, PartialMis
   __constants = Any[]
 
   ### Components
-  # Subcomponent model of type SatelliteRFMission.SatelliteGroundLink
+  # Subcomponent model of type SatelliteRFMissionDemo.SatelliteGroundLink
   __sub_model_overrides = __pop_subcomponent_overrides!(__overrides, "model")
-  push!(__systems, @named model = SatelliteRFMission.SatelliteGroundLink(; __overrides = __sub_model_overrides))
-  # Subcomponent alternative of type SatelliteRFMission.SatelliteGroundLinkEarthCoverage
+  push!(__systems, @named model = SatelliteRFMissionDemo.SatelliteGroundLink(; __overrides = __sub_model_overrides))
+  # Subcomponent alternative of type SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage
   __sub_alternative_overrides = __pop_subcomponent_overrides!(__overrides, "alternative")
-  push!(__systems, @named alternative = SatelliteRFMission.SatelliteGroundLinkEarthCoverage(; __overrides = __sub_alternative_overrides))
+  push!(__systems, @named alternative = SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage(; __overrides = __sub_alternative_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))
@@ -113,13 +113,13 @@ export MissionExplorer__System
   # 
   # To try another antenna, replace `PatchAntenna` with a part that extends
   # `PartialSatelliteAntenna`.
-  var"model"::Union{Nothing, System} = SatelliteRFMission.SatelliteGroundLink(; name=:SatelliteGroundLink)
+  var"model"::Union{Nothing, System} = SatelliteRFMissionDemo.SatelliteGroundLink(; name=:SatelliteGroundLink)
   # Represents the same radio link with an Earth-coverage antenna.
   # 
   # The antenna has the pattern that NASA published for JPSS-1. All other parts are the same. The
   # three antenna connections are the same in each link, because the partial antenna cannot be in
   # `PartialRadioLink`.
-  var"alternative"::Union{Nothing, System} = SatelliteRFMission.SatelliteGroundLinkEarthCoverage(; name=:SatelliteGroundLinkEarthCoverage)
+  var"alternative"::Union{Nothing, System} = SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage(; name=:SatelliteGroundLinkEarthCoverage)
   __system::System = MissionExplorer__System(; name, var"model_name"=var"model_name", var"alternative_name"=var"alternative_name", var"max_outage_min"=var"max_outage_min", var"max_planes"=var"max_planes", var"port"=var"port")
 end
 

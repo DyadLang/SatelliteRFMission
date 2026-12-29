@@ -17,7 +17,7 @@ relations
   signal_out = signal_in - loss_db
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/FreeSpacePath.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/FreeSpacePath.svg"},
     "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
   },
   "_links": {

@@ -1,7 +1,7 @@
-using SatelliteRFMission
+using SatelliteRFMissionDemo
 using Test
 
-const RF = SatelliteRFMission
+const RF = SatelliteRFMissionDemo
 
 # Run everything, or only some groups: Pkg.test(test_args = ["budgets", "passes"])
 const GROUPS = isempty(ARGS) ? ["budgets", "passes", "mission", "explorer"] : ARGS

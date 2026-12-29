@@ -12,7 +12,7 @@ relations
   connect(antenna.signal_out, free_space.signal_in) {^id3}
   connect(station.off_nadir, antenna.off_nadir) {^id4}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLink.svg"}},
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMissionDemo/SatelliteGroundLink.svg"}},
   "_links": {
     "antenna": {
       "Dyad": {

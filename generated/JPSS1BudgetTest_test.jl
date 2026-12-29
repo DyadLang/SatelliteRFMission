@@ -5,8 +5,8 @@
 
 
 __dyad_run_test_case!(
-  SatelliteRFMission.JPSS1BudgetTest,
-  "published for SatelliteRFMission.JPSS1BudgetTest";
+  SatelliteRFMissionDemo.JPSS1BudgetTest,
+  "published for SatelliteRFMissionDemo.JPSS1BudgetTest";
   case_name="published",
   component_stem="JPSS1BudgetTest",
   module_path=String[],

@@ -2,7 +2,7 @@
 A satellite radio link in Dyad, checked against public NASA data, and the constellation that
 a mission needs with it.
 """
-module SatelliteRFMission
+module SatelliteRFMissionDemo
 
 # The type of the mission explorer analysis; the generated code refers to it.
 include("explorer/spec.jl")
@@ -26,4 +26,4 @@ export CompiledLink, compile_link, parameter_value, fly, link_curve, usable_elev
     longest_outage, JPSS1_PASSES, MEASURED_PASSES, measured_pass, compare_pass,
     antenna_table
 
-end # module SatelliteRFMission
+end # module SatelliteRFMissionDemo

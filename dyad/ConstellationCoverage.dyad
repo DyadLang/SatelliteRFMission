@@ -13,7 +13,9 @@ relations
   in_contact = sum(usable)
   der(outage_time) = ifelse(in_contact < 0.5, 1.0, 0.0)
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/ConstellationCoverage.svg"}},
+  "Dyad": {
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/ConstellationCoverage.svg"}
+  },
   "_links": {
     "usable": {
       "Dyad": {

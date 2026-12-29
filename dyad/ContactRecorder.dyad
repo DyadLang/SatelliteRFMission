@@ -29,7 +29,7 @@ relations
   der(data_gbit) = usable * data_rate_mbps / 1000
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/ContactRecorder.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/ContactRecorder.svg"},
     "labels": [{"label": "$(instance)", "x": 500, "y": -60, "rot": 0}]
   },
   "_links": {

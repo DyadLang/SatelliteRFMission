@@ -58,7 +58,7 @@ relations
   connect(demodulator.margin, recorder.margin) {^id20}
   connect(recorder.usable, usable) {^id21}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/PartialRadioLink.svg"}},
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMissionDemo/PartialRadioLink.svg"}},
   "_links": {
     "usable": {
       "Dyad": {

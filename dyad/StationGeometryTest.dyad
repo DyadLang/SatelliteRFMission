@@ -21,7 +21,7 @@ relations
   away.z = 0
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/StationGeometryTest.svg"},
+    "icons": {"default": "dyad://SatelliteRFMissionDemo/StationGeometryTest.svg"},
     "tests": {
       "calculated": {
         "stop": 1,

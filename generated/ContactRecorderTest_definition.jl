@@ -68,18 +68,18 @@ is no contact, because the lowest permitted elevation is 5 degrees. A margin tha
   __constants = Any[]
 
   ### Components
-  # Subcomponent good of type SatelliteRFMission.ContactRecorder
+  # Subcomponent good of type SatelliteRFMissionDemo.ContactRecorder
   __sub_good_overrides = __pop_subcomponent_overrides!(__overrides, "good")
-  push!(__systems, @named good = SatelliteRFMission.ContactRecorder(; __overrides = __sub_good_overrides))
-  # Subcomponent weak of type SatelliteRFMission.ContactRecorder
+  push!(__systems, @named good = SatelliteRFMissionDemo.ContactRecorder(; __overrides = __sub_good_overrides))
+  # Subcomponent weak of type SatelliteRFMissionDemo.ContactRecorder
   __sub_weak_overrides = __pop_subcomponent_overrides!(__overrides, "weak")
-  push!(__systems, @named weak = SatelliteRFMission.ContactRecorder(; __overrides = __sub_weak_overrides))
-  # Subcomponent low of type SatelliteRFMission.ContactRecorder
+  push!(__systems, @named weak = SatelliteRFMissionDemo.ContactRecorder(; __overrides = __sub_weak_overrides))
+  # Subcomponent low of type SatelliteRFMissionDemo.ContactRecorder
   __sub_low_overrides = __pop_subcomponent_overrides!(__overrides, "low")
-  push!(__systems, @named low = SatelliteRFMission.ContactRecorder(; __overrides = __sub_low_overrides))
-  # Subcomponent ramp of type SatelliteRFMission.ContactRecorder
+  push!(__systems, @named low = SatelliteRFMissionDemo.ContactRecorder(; __overrides = __sub_low_overrides))
+  # Subcomponent ramp of type SatelliteRFMissionDemo.ContactRecorder
   __sub_ramp_overrides = __pop_subcomponent_overrides!(__overrides, "ramp")
-  push!(__systems, @named ramp = SatelliteRFMission.ContactRecorder(; __overrides = __sub_ramp_overrides))
+  push!(__systems, @named ramp = SatelliteRFMissionDemo.ContactRecorder(; __overrides = __sub_ramp_overrides))
 
   ### Check there are no unmatched overrides
   isempty(__overrides) || throw(ArgumentError("overrides: [$(join(keys(__overrides), ", "))] don't match names found in model. These names may exist in the model but could have been conditionally excluded. Override keys are dotted paths as written in Dyad source (e.g. inner.rate)."))

@@ -14,7 +14,9 @@ relations
   connect(station.off_nadir, antenna.off_nadir) {^id4}
 metadata {
   "Dyad": {
-    "icons": {"default": "dyad://SatelliteRFMission/SatelliteGroundLinkEarthCoverage.svg"}
+    "icons": {
+      "default": "dyad://SatelliteRFMissionDemo/SatelliteGroundLinkEarthCoverage.svg"
+    }
   },
   "_links": {
     "antenna": {

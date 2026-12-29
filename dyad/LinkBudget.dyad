@@ -52,7 +52,7 @@ relations
   connect(atmosphere.signal_out, receiver.signal_in) {^id10}
   connect(receiver.cn0, demodulator.cn0) {^id11}
 metadata {
-  "Dyad": {"icons": {"default": "dyad://SatelliteRFMission/LinkBudget.svg"}},
+  "Dyad": {"icons": {"default": "dyad://SatelliteRFMissionDemo/LinkBudget.svg"}},
   "_links": {
     "transmitter": {
       "Dyad": {
