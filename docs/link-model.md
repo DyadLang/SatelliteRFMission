@@ -142,3 +142,24 @@ All values are satellites for a 10-minute limit in clear sky:
 - **The Earth-coverage antenna has a small margin high above the station.** At 550 km and 10 W, in heavy rain (25 mm/h) and with a link 3 dB weaker, it has no answer. The patch still has an answer, with 36 satellites.
 
 `scripts/explore_tradespace.jl` calculates these values, but not the rain values, which need the rain part in the link.
+
+## The limit of the longest outage
+
+The 10-minute limit is a requirement, not a result. These searches change only the limit, at 700 km and 20 W. The data is the mean of 30 days.
+
+| Permitted outage | Best patch | Earth coverage, mean gain | Earth coverage, lowest gain | Data each day, mean gain | Data each day, lowest gain |
+|---|---:|---:|---:|---:|---:|
+| 5 min | 24 | 16 | 20 | 423 GB | 404 GB |
+| 7 min | 20 | 14 | 20 | 371 GB | 404 GB |
+| 10 min | 18 | 12 | 15 | 317 GB | 309 GB |
+| 12 min | 15 | 12 | 14 | 317 GB | 289 GB |
+| 13 min | 15 | 10 | 12 | 263 GB | 249 GB |
+| 18 min | 15 | 8 | 10 | 214 GB | 210 GB |
+| 20 min | 12 | 8 | 10 | 214 GB | 210 GB |
+
+- **With 13 minutes, not 10, the mission needs 2 or 3 satellites fewer.** The station then receives 17% to 19% less data. The full Dyad model of three days has a longest outage of 12.6 minutes for 10 satellites with the mean gain and for 12 satellites with the lowest gain.
+- **An outage limit is a limit on delay, not on data.** If the data can wait 18 minutes, 8 satellites supply 214 GB each day.
+- **The same 12 satellites with the patch antenna supply 125 GB each day, not 316 GB.** This is from the full Dyad model of three days.
+- The data is the contact time multiplied by 50 Mbit/s. One station antenna follows one satellite until its contact ends, and then needs 30 seconds to move. The 30 seconds are an assumption, and they change the data of the Earth-coverage designs by less than 1%. Protocol overhead is not included. With contact at all times, the maximum is 540 GB each day.
+
+`scripts/explore_limits.jl` calculates these values.

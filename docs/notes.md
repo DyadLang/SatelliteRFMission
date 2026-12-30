@@ -14,6 +14,7 @@ We flew the same 12 satellites (700 km, 35.5° inclination, two planes, 20 W) wi
 | Radius of the contact area, as an angle at the center of the Earth | 12.8° | 19.9° |
 | Time with contact | 23% | 59% |
 | Longest outage | 157 min | 9.4 min |
+| Data each day, one station antenna, 50 Mbit/s | 125 GB | 316 GB |
 
 The radius follows from `ψ = acos(R/(R+h) cos ε) − ε`, with the radius of the Earth R, the altitude h and the elevation ε. The contact area of the second antenna is 2.4 times larger, and its time with contact is 2.5 times longer.
 
@@ -48,7 +49,7 @@ The latitude has a large effect. These are separate searches, each for one stati
 - The search uses only geometry, after one simulated pass gives the usable elevations. It first rejects layouts with steps of 60 s, then uses 10 s, and 2 s for a result near the limit. The answer must hold for 30 days.
 - The complete link model then flies each satellite of the answer for three days, with steps of 5 s. For the 12 satellites, the search gives 9.5 min and the complete model 9.4 min.
 - **Do not trust a result on the limit.** For the start design, the search gives 9.97 min and the complete model 10.08 min.
-- Limit the solver step (30 s here). With longer steps, a solver can pass over a short contact.
+- Limit the solver step (30 s here), or a solver can pass over a short contact.
 
 ## Verification
 
@@ -60,12 +61,12 @@ The latitude has a large effect. These are separate searches, each for one stati
 ## To change it
 
 - **Transmitter power, data rate and station G/T** move the margin by the same amount in dB. With a level 3 dB lower, 700 km and 20 W need 15 satellites, not 12.
-- **Longest outage** has a strong effect. At 550 km and 10 W, the Earth-coverage antenna needs 24 satellites for 5 min, 18 for 10 min and 12 for 20 min.
+- **Longest outage** has a strong effect. At 700 km and 20 W, a limit of 13 min needs 10 to 12 satellites, not 12 to 15, but the station receives 17% to 19% less data. If the mission needs data and not a short delay, use a requirement in GB each day.
 
 ## Next steps
 
 None of these is done.
 
 1. **Replace the one station with a grid of points on the ground, and use the worst outage of all points.** This answers whether the constellation serves a region, or the whole Earth, and not only one site. The search must then include high inclinations. It needs the area to cover and the G/T of the user terminals.
-2. **Compare the model with a pass that has a calibrated signal level below 10° elevation.** The start of the contact sets the number of satellites, and the error is largest there. It needs one recording and the measured pattern of the same antenna.
+2. **Compare the model with a pass that has a calibrated signal level below 10° elevation.** It needs one recording and the measured pattern of the same antenna.
 3. **Replace the constant rain with rain statistics for the station.** Constant rain for 30 days is a severe case. Statistics give the part of the year in which the 10-minute limit is met. It needs a rain rate distribution for the site.

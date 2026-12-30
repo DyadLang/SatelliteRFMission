@@ -82,6 +82,15 @@ if "mission" in GROUPS
         @test longest_outage(fill(true, 10), 60) == 0
         @test longest_outage([false, false, true], 60) == 3
 
+        # Hand calculation: one day in steps of 60 s, at 8 Mbit/s. The first satellite has
+        # samples 1 to 100 and the second 51 to 200. The antenna needs 120 s to move.
+        first_one, second_one = falses(1441), falses(1441)
+        first_one[1:100] .= true
+        second_one[51:200] .= true
+        both = [first_one, second_one]
+        @test only(daily_data(both, 60.0; data_rate_mbps = 8, switch_s = 0)) ≈ 12
+        @test only(daily_data(both, 60.0; data_rate_mbps = 8, switch_s = 120)) ≈ 11.88
+
         # Usable elevations of a simple curve: 0 dB at 0 degrees to 9 dB at 90 degrees
         curve = (elevation_deg = collect(0.0:90.0), margin_db = collect(0.0:0.1:9.0))
         ranges(margin) =
@@ -116,6 +125,14 @@ if "mission" in GROUPS
             (12, 20)
         full = fly_constellation(coverage, selected; saveat = 5.0, transmit_power = 20)
         @test full.longest_outage_min < 10
+
+        # Data of one day: 50 Mbit/s with contact for 59% of the time is 316 GB
+        data = daily_data(full.contacts, full.dt; data_rate_mbps = 50)
+        @test length(data) == 3
+        @test sum(data) / 3 ≈ 316 atol = 2
+        # A limit of 13 minutes needs two satellites fewer
+        longer = size_mission(coverage; high..., max_outage_min = 13).constellation
+        @test longer.satellites == 10
 
         # One Dyad model with all 18 satellites gives the same outage too
         c = b.constellation

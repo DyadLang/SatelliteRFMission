@@ -1,6 +1,6 @@
 # SatelliteRFMissionDemo
 
-<!-- story:start sources=b51e7f7d0138 body=a4e81cc85260 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=38e637ba2b8e body=8a5672aa1ba1 - generated from deck/deck.json; edit that and build the deck again -->
 **X-Band Satellite Downlink: Antenna, Orbit and Constellation Trade Study.** Link model compared with NASA data, and constellation size.
 
 ## Problem
@@ -27,7 +27,7 @@ The mission link with a wide antenna pattern, measured on a real satellite. It c
 | Best of six patch patterns, 700 km, 20 W | 18 satellites |
 | Earth-coverage antenna, 700 km, 20 W: mean gain to lowest gain | 12 to 15 satellites |
 
-Antenna, altitude and power together solve the conflict between gain and contact time. The recorded passes agree with an Earth-coverage pattern, but no flight data checks the number of satellites. The result is for clear sky and one fixed station (21.3° N, 157.9° W). Another location can need a different number. Constant rain of 10 mm/h increases it to 18.
+The antenna sets the contact time of each satellite, and thus the size of the constellation. One station antenna receives 317 GB each day from 12 satellites. With a limit of 13 minutes, the mission needs 10 to 12 satellites. No flight data checks these numbers. The result is for clear sky and one fixed station (21.3° N, 157.9° W). Constant rain of 10 mm/h increases 12 to 18.
 
 **Limits:** The signal error is 5.1 to 6.0 dB with a patch pattern and 1.6 to 2.8 dB with a constant level. The pattern details are not confirmed. Below 10 degrees elevation, the mean error is up to 5.1 dB. No flight data checks the number of satellites.
 
