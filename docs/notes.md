@@ -21,7 +21,7 @@ The radius follows from `ψ = acos(R/(R+h) cos ε) − ε`, with the radius of t
 
 ## The result is for one station
 
-The one station is at 21.3° N, 157.9° W. The search tries inclinations from 20° to 55°, because an inclination near the latitude of the station gives the most time above it. The selected orbit is thus fitted to this latitude. The study does not calculate contact at other locations.
+The one station is at 21.3° N, 157.9° W. The search tries inclinations from 20° to 55°, because an inclination near the latitude of the station gives the most time above it. The study does not calculate contact at other locations.
 
 The latitude has a large effect. These are separate searches, each for one station, at 550 km and 10 W:
 
@@ -29,8 +29,6 @@ The latitude has a large effect. These are separate searches, each for one stati
 |---|---:|---:|---:|---:|---:|---:|
 | Satellites, patch antenna | 8 | 18 | 21 | 24 | 24 | 20 |
 | Satellites, Earth-coverage antenna | 6 | 12 | 18 | 18 | 18 | 14 |
-
-Near the equator, each satellite of a low-inclination orbit passes the station in each revolution.
 
 ## Results that surprised us
 
@@ -41,7 +39,7 @@ Near the equator, each satellite of a low-inclination orbit passes the station i
 
 ## Model decisions
 
-- **The gain depends on one angle.** We use the mean of two measured cuts. The lowest gain of the measured pattern gives the upper number of the result, 15.
+- **The gain depends on one angle.** We use the mean of two measured cuts. The real gain also changes with the direction around the antenna, so the model does not show a signal decrease on one side of the satellite. The lowest gain of the measured pattern gives the upper number of the result, 15.
 - **Circular orbits with J2.** There is no drag, no orbit correction and no spare satellite.
 - **Walker layouts with up to six planes.** Other layouts can be better, thus the result is not a proven minimum.
 
@@ -55,8 +53,9 @@ Near the equator, each satellite of a low-inclination orbit passes the station i
 ## Verification
 
 - The calculated margins agree with [four published link budgets](../ref/README.md) within 0.06 dB. The gain and the losses are inputs there, so this checks only the calculation.
-- The shape of the signal agrees with eight high passes of three satellites, with an error of 1.3 to 2.2 dB RMS. A constant level gives 1.7 to 2.8 dB, so the details of the pattern are not confirmed.
-- **Not verified:** the patch pattern, the number of satellites and the higher data rate of the mission. The error is largest below 10° elevation, where each contact starts. This is the region that sets the result.
+- The contact times agree with the times that NOAA predicts for NOAA-20 and Svalbard. With no fit, the model has the same 312 contacts in 22 days, within 8 s at the horizon. They are 5 s too long, and we did not find the full cause.
+- The shape of the signal agrees with ten high passes of three satellites at two stations, with an error of 1.3 to 2.2 dB RMS. A constant level gives 1.6 to 2.8 dB, so the details of the pattern are not confirmed.
+- **Not verified:** the patch pattern, the number of satellites and the higher data rate of the mission. The error is largest below 10° elevation, where each contact starts.
 
 ## To change it
 

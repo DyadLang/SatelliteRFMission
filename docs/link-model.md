@@ -14,8 +14,8 @@ Each part has one short equation. The values come from [public documents](../ref
 
 | Part | Equation or method | Source of the values for the validation |
 |---|---|---|
-| `SatelliteOrbit` | SatelliteToolbox.jl, two-body orbit with J2 | Published altitude and inclination. The node and the start angle are fitted to the recorded elevation |
-| `GroundStation` | Distance and angles from the two positions | Position of NASA Goddard |
+| `SatelliteOrbit` | SatelliteToolbox.jl, two-body orbit with J2 | Published altitude and inclination. The node and the start angle are fitted to the recorded elevation. For the contact times, the complete orbit is the published one |
+| `GroundStation` | Distance and angles from the two positions | Position of NASA Goddard, Oregon State University or Svalbard |
 | `Transmitter` | 10 log10(power) − circuit loss | Interface document of each satellite |
 | `JPSS1Antenna` | Table of gain against the angle from nadir | Measured pattern in the NASA reports. Mean of two cuts |
 | `FreeSpacePath` | 20 log10(4π × distance × frequency / c) | Interface document (frequency) |
@@ -41,7 +41,7 @@ The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W
 
 We built the link from JPSS-1 documents, compared it with recorded JPSS-1 passes, and then used the same model for two similar satellites. Suomi NPP has almost the same link. Aqua has a different antenna and a lower orbit. All three have the same type of link as the mission: an X-band broadcast to small ground stations, with an Earth-coverage antenna. We did not tune the radio values to the recordings. The mission has a higher data rate (50 Mbit/s, not 15 Mbit/s), and no recording checks that step.
 
-The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, and four published link budgets. We read the passes from plots in public reports. The steps are:
+The reference data are twelve recorded passes, four published link budgets, and the contact times that NOAA predicts for one satellite. NASA Goddard recorded ten passes in 2011 and 2018, and Oregon State University recorded two in 2011. We read the passes from plots in public reports. The steps are:
 
 1. **Calculation.** The model gives the margins of the published budgets: JPSS-1 at 5°, and Aqua at 5°, 71° and 90°. The largest difference is 0.06 dB. The gain and most losses are inputs here, so this checks the calculation only.
 2. **Geometry.** We fit the node and the start angle of the orbit to the recorded elevation of each pass. The remaining difference is 0.05° to 0.19° RMS.
@@ -59,6 +59,8 @@ The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, a
 | Suomi NPP, 2011-12-01 | 65° | 1.4 | 1.9 | 5.3 | 3.6 | −3.2 / −4.3 |
 | Suomi NPP, 2011-12-02 | 85° | 1.5 | 1.7 | 6.0 | 4.0 | −2.1 / −1.4 |
 | Aqua, 2011-11-26 | 58° | 1.9 | 2.6 | 5.1 | 3.4 | no data |
+| Suomi NPP, 2011-11-27 09:48, Oregon | 64° | 1.3 | 1.6 | 5.4 | 3.6 | no data |
+| Suomi NPP, 2011-11-27 21:12, Oregon | 67° | 1.4 | 1.7 | 5.5 | 3.7 | no data |
 | JPSS-1, 2018-03-11 | 10° | 0.9 | 1.0 | 0.9 | 0.9 | no data |
 | Suomi NPP, 2011-11-10 | 9° | 1.2 | 1.5 | 1.2 | 1.2 | no data |
 
@@ -66,8 +68,9 @@ The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, a
 
 **What this proves**
 
-- The eight high passes of three satellites agree with an Earth-coverage pattern (1.3 to 2.2 dB) and reject the pattern of a patch antenna (5.1 to 6.0 dB).
-- The model is better than a flat line (1.7 to 2.8 dB) in all eight passes, but the difference is small. The data does not confirm the details of the pattern.
+- The ten high passes of three satellites agree with an Earth-coverage pattern (1.3 to 2.2 dB) and reject the pattern of a patch antenna (5.1 to 6.0 dB).
+- The two passes at Oregon State University have the same error as the passes at NASA (1.3 and 1.4 dB). Thus, the result does not depend on one station and its equipment.
+- The model is better than a flat line (1.6 to 2.8 dB) in all ten passes, but the difference is small. The data does not confirm the details of the pattern.
 - On average, the absolute level is 0.5 to 1.1 dB too low. One pass is up to 4.3 dB too low. This is a rough check: it uses one NASA value for each pass, and the 2.5 dB implementation loss of the published budget.
 - The two low passes prove nothing about the antenna, because the angle at the satellite almost does not change.
 
@@ -75,7 +78,27 @@ The reference data are ten passes that NASA Goddard recorded in 2011 and 2018, a
 
 - Near the horizon, where a contact starts, the error is larger. From 5° to 10° elevation, the mean error on one side of a high pass is from 3.6 dB too low to 5.1 dB too high. With a link level 3 dB lower, 700 km and 20 W need 15 satellites, not 12. With 4 to 6 dB, they need 18.
 - The short, deep decreases of the signal are not in the model. At the weakest point of the four JPSS-1 passes of September 2018, the model is 2.9 to 7.6 dB too high. NASA relates some fast changes to multipath.
+- The gain in the model depends only on the angle from nadir. The JPSS-1 interface document shows that the measured gain of the real antenna also changes with the direction around it: at one angle from nadir, the lowest and highest gain are 2 to 8 dB apart. The model cannot show a signal decrease that occurs only on one side of the satellite. The lowest measured gain gives the upper number of satellites.
+- The two Oregon passes do not check the absolute level, because the report does not give the G/T of the station.
 - No data checks the patch antenna or the number of satellites. The number is a prediction.
+
+## Check of the contact times
+
+The passes above check the geometry with an orbit that is fitted to each pass. This check has no fit. NOAA publishes the orbit of NOAA-20 (JPSS-1) and the predicted contacts with its station in Svalbard. The model starts from that orbit on 17 December 2026 and flies for 23 days.
+
+| | Above the horizon (0°) | Above 5° |
+|---|---:|---:|
+| Contacts of NOAA / of the model | 312 / 312 | 312 / 312 |
+| Error of the start | −2.5 to +3.2 s | −13.4 to +3.4 s |
+| Error of the stop | +2.3 to +7.6 s | +2.3 to +17.8 s |
+| Mean length of a contact, model minus NOAA | +4.8 s (0.6%) | +5.4 s (0.8%) |
+
+- The NOAA file does not give the elevation limits. We found 0° and 5° from the elevation of the model at the NOAA times.
+- The largest errors at 5° are in the lowest passes, where the elevation changes slowly.
+- The contacts of the model are approximately 5 s too long. A station height of 480 m, which the model does not include, explains 0.3 s. We did not find the rest of the cause. For the mission, 5 s is small: the longest outage is 9.4 minutes and the limit is 10 minutes.
+- The NOAA times are predictions, not measurements. Svalbard is at 78° N, so this checks the method and not the station in Hawaii.
+
+## Antenna pattern and application to the mission
 
 **About the antenna pattern.** NASA prints the same pattern plot for Suomi NPP (2011) and for JPSS-1 (2018). The JPSS-1 interface document has a different range near nadir: 1.3 to 2.9 dBi, against −5.5 dBi in the plot. The plot is probably the Suomi NPP antenna. With the middle of the JPSS-1 range, the shape error of the four JPSS-1 passes of September 2018 is 1.2 to 1.8 dB, which is almost the same. The mission result also stays similar: 14 satellites at 700 km and 20 W, and 18 at 550 km and 10 W. With the Aqua pattern, the numbers are 12 and 18.
 

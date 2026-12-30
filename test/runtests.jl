@@ -4,13 +4,13 @@ using Test
 const RF = SatelliteRFMissionDemo
 
 # Run everything, or only some groups: Pkg.test(test_args = ["budgets", "passes"])
-const GROUPS = isempty(ARGS) ? ["budgets", "passes", "mission", "explorer"] : ARGS
+const GROUPS = isempty(ARGS) ? ["budgets", "passes", "contacts", "mission", "explorer"] : ARGS
 
 # Published link budgets and tests of each component, written in Dyad (dyad/*Test.dyad)
 "budgets" in GROUPS && include("../generated/tests.jl")
 
 if "passes" in GROUPS
-    @testset "Measured passes of three satellites (NASA)" begin
+    @testset "Measured passes of three satellites" begin
         link = compile_link(JPSS1GroundLink)
         results = [compare_pass(link, p) for p in JPSS1_PASSES]
         # The orbit follows the recorded elevation of the ground antenna
@@ -44,6 +44,23 @@ if "passes" in GROUPS
         @test length(levels) == 7
         @test all(abs(e) < 5 for pair in levels for e in pair)
         @test abs(sum(first, levels) / 7) < 2
+    end
+end
+
+if "contacts" in GROUPS
+    @testset "Contact times of NOAA-20 at Svalbard (NOAA)" begin
+        r = compare_contacts(compile_link(JPSS1GroundLink); days = 5)
+        @test length(r.rows) > 100
+        # The same contacts, and no others
+        @test r.extra == 0
+        # The horizon: each start and stop, without a fit. The stop is always a little late.
+        horizon = filter(x -> x.level_deg == 0, r.rows)
+        @test all(abs(x.start_error_s) < 5 && abs(x.stop_error_s) < 8 for x in horizon)
+        # The mean length of a contact at both elevations, within 1%
+        for level in (0, 5)
+            rows = filter(x -> x.level_deg == level, r.rows)
+            @test sum(x.model_s for x in rows) ≈ sum(x.noaa_s for x in rows) rtol = 0.01
+        end
     end
 end
 

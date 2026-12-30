@@ -11,8 +11,12 @@ All files come from public NASA and NOAA documents. Copies of the documents are 
 | `pass_2018-09-13.csv` and 3 more | The same report, signal level and elevation plots of four passes | Read from the plots. One row for each pixel column |
 | `pass_jpss1_2018-03-11.csv` | The same report, Figure 3 | `scripts/digitize/digitize_more_passes.py` |
 | `pass_snpp_*.csv`, `pass_aqua_2011-11-26.csv` | [Suomi NPP High Rate Data commissioning report](../ref/SNPP_HRD_Commissioning_NASA_DRL_2011_draft.pdf), NASA Direct Readout Laboratory, 2011 (draft), Figures 3, 4 and 9 to 11 | `scripts/digitize/digitize_more_passes.py` |
+| `pass_oregon_2011-11-27a.csv`, `...b.csv` | [Suomi NPP commissioning report](../ref/SNPP_HRD_Commissioning_NASA_DRL_2011_draft.pdf), Figures 12 and 13. Recorded at Oregon State University | `scripts/digitize/digitize_oregon.py` |
+| `noaa20_svalbard_contacts.csv` | NOAA mission schedule of 17 December 2026: 312 predicted contacts of NOAA-20 (JPSS-1) with Svalbard in 22 days | `scripts/digitize/read_contacts.py` |
 
-The Suomi NPP report also shows two passes from a second station (Oregon State University). We do not use them, because the report does not give the G/T of that station.
+The two Oregon files come from plots that show the signal level and Eb/N0 together. The curve colors do not fully match the legend. We read green as the signal level (left axis), as in the other plots of the report, and blue as Eb/N0 (right axis). The report does not give the position or the G/T of the station. Thus, we use the position of the university, and these passes do not check the absolute level.
+
+The contact times are predictions of NOAA, not measurements. We changed the format and kept one antenna of the station. The original file is in the public [NOAA JPSS dataset](https://registry.opendata.aws/noaa-jpss/), bucket `noaa-nesdis-n20-pds`: `Mission-Schedule-AUX/2026/12/17/Mission-Schedule-AUX_j01_20261217144415Z_20261218000000Z_ee20270109000000Z_1217_oebu_ops_all-_ops.h5`. The orbit is in the file `TLE-AUX/2026/12/17/TLE-AUX_j01_20261217153916Z_20261217000000Z_ee00000000000000Z_-_oebu_ops_all-_ops.h5`. We accessed both on 30 December 2026.
 
 The script for the first files is `scripts/digitize/digitize.py`. As a check, the signal range of the first pass is 11.3 dB, which is the value in the report's Table 3. For two other passes our range is larger than the table value (14.5 and 10.6 dB, 16.4 and 11.1 dB), because the plots also show the low signal near the horizon.
 

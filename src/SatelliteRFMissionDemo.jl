@@ -24,6 +24,6 @@ export CompiledLink, compile_link, parameter_value, fly, link_curve, usable_elev
     WalkerConstellation, walker_elements, smallest_constellation, size_mission,
     fly_constellation,
     longest_outage, JPSS1_PASSES, MEASURED_PASSES, measured_pass, compare_pass,
-    antenna_table
+    compare_contacts, antenna_table
 
 end # module SatelliteRFMissionDemo

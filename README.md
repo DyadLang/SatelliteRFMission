@@ -1,6 +1,6 @@
 # SatelliteRFMissionDemo
 
-<!-- story:start sources=334c6ebd54cc body=8e93a2848805 - generated from deck/deck.json; edit that and build the deck again -->
+<!-- story:start sources=5f045c260793 body=a4e81cc85260 - generated from deck/deck.json; edit that and build the deck again -->
 **X-Band Satellite Downlink: Antenna, Orbit and Constellation Trade Study.** Link model compared with NASA data, and constellation size.
 
 ## Problem
@@ -29,7 +29,7 @@ The mission link with a wide antenna pattern, measured on a real satellite. It c
 
 Antenna, altitude and power together solve the conflict between gain and contact time. The recorded passes agree with an Earth-coverage pattern, but no flight data checks the number of satellites. The result is for clear sky and one fixed station (21.3° N, 157.9° W). Another location can need a different number. Constant rain of 10 mm/h increases it to 18.
 
-**Limits:** The signal error is 5.1 to 6.0 dB with a patch pattern and 1.7 to 2.8 dB with a constant level. The pattern details are not confirmed. Below 10 degrees elevation, the mean error is up to 5.1 dB. No flight data checks the number of satellites.
+**Limits:** The signal error is 5.1 to 6.0 dB with a patch pattern and 1.6 to 2.8 dB with a constant level. The pattern details are not confirmed. Below 10 degrees elevation, the mean error is up to 5.1 dB. No flight data checks the number of satellites.
 
 **Technical notes:** [`docs/notes.md`](docs/notes.md) discusses the model, the decisions behind it and what we learned.
 <!-- story:end -->
@@ -71,7 +71,7 @@ Interference, terrain, multipath, antenna pointing errors, orbit corrections, sp
 
 ## More detail
 
-- [`docs/link-model.md`](docs/link-model.md): the equation and source of each part, the comparison with ten NASA passes, the search method and the full trade space
+- [`docs/link-model.md`](docs/link-model.md): the equation and source of each part, the comparison with twelve recorded passes and with NOAA contact times, the search method and the full trade space
 - [`docs/notes.md`](docs/notes.md): what we learned, and next steps
 - [`data/README.md`](data/README.md): how each data file was made
 - [`ref/README.md`](ref/README.md): copies of the NASA and NOAA documents that we used
@@ -82,7 +82,7 @@ Interference, terrain, multipath, antenna pointing errors, orbit corrections, sp
 julia +dyad-3.6.0 --project -e 'using Pkg; Pkg.test()'
 ```
 
-Run one group with `Pkg.test(test_args = ["budgets"])`. The groups are `budgets`, `passes`, `mission` and `explorer`.
+Run one group with `Pkg.test(test_args = ["budgets"])`. The groups are `budgets`, `passes`, `contacts`, `mission` and `explorer`.
 
 ## License
 
