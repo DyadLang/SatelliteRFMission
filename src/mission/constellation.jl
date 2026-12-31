@@ -261,3 +261,59 @@ function fly_constellation(
         longest_outage_min = longest_outage(covered, saveat),
     )
 end
+
+"""
+    daily_data(contacts, dt; data_rate_mbps, switch_s = 30)
+
+Data in GB that one station antenna receives in each full day. `contacts` has one vector of
+samples for each satellite, as from [`fly_constellation`](@ref). The antenna follows one
+satellite until its contact ends, then moves to the satellite with the longest remaining
+contact. It receives no data for `switch_s` seconds after a contact ends. The data rate is
+constant, and protocol overhead is not included.
+"""
+function daily_data(contacts, dt; data_rate_mbps, switch_s = 30.0)
+    steps = length(first(contacts))
+    # Last sample of the contact that each satellite has at each sample, or 0
+    ends = map(contacts) do c
+        e = zeros(Int, steps)
+        for k in steps:-1:1
+            c[k] && (e[k] = k < steps && c[k + 1] ? e[k + 1] : k)
+        end
+        e
+    end
+    receives, ready, k = fill(false, steps), 1, 1
+    while k <= steps
+        last = maximum(e[k] for e in ends)
+        if last == 0
+            k += 1
+            continue
+        end
+        receives[max(k, ready):last] .= true
+        k = last + 1
+        ready = k + ceil(Int, switch_s / dt)
+    end
+    day = round(Int, 86400 / dt)
+    return [
+        sum(@view receives[(day * (d - 1) + 1):(day * d)]) * dt * data_rate_mbps / 8000
+            for d in 1:((steps - 1) ÷ day)
+    ]
+end
+
+"The contacts of each satellite of a constellation from the fast geometry, as in the search."
+function geometric_contacts(
+        c::WalkerConstellation, elevations;
+        latitude_deg, longitude_deg, epoch, days = 30, dt = 10.0
+    )
+    g = _search_grid(; c.altitude_km, latitude_deg, elevations, dt, days)
+    rates = _orbit_rates(c.altitude_km, c.inclination_deg)
+    v = Matrix{Float64}(undef, g.steps, 4)
+    return map(walker_elements(c)) do e
+        covered = fill(false, g.steps)
+        _plane_vectors!(
+            v, g, rates, deg2rad(c.inclination_deg),
+            deg2rad(e.raan_deg) - jd_to_gmst(epoch), deg2rad(longitude_deg)
+        )
+        _add_contacts!(covered, v, g, deg2rad(e.anomaly_deg))
+        covered
+    end
+end

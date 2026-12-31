@@ -147,7 +147,7 @@ function run_passes(out, link = compile_link(JPSS1GroundLink))
     )
 end
 
-"All ten measured passes of three satellites, and the absolute level where NASA gives it."
+"All twelve measured passes of three satellites, and the absolute level where NASA gives it."
 function run_all_passes(out, link = compile_link(JPSS1GroundLink))
     r = [(p, compare_pass(link, p)) for p in MEASURED_PASSES]
     write_csv(
@@ -212,6 +212,15 @@ function run_all_passes(out, link = compile_link(JPSS1GroundLink))
         [rms(p, RFM.jpss1_antenna_gain) for p in MEASURED_PASSES],
         [rms(p, a -> (low(a) + high(a)) / 2) for p in MEASURED_PASSES],
         [rms(p, aqua) for p in MEASURED_PASSES]
+    )
+end
+
+"The contact times that NOAA predicts for NOAA-20 (JPSS-1) at Svalbard, against the model."
+function run_contacts(out, link = compile_link(JPSS1GroundLink))
+    r = compare_contacts(link)
+    names = keys(first(r.rows))
+    return write_csv(
+        joinpath(out, "contact_times.csv"), string.(names), (getindex.(r.rows, k) for k in names)...
     )
 end
 
@@ -323,6 +332,7 @@ end
 if abspath(PROGRAM_FILE) == @__FILE__
     out = mkpath(ARGS[1])
     run_all_passes(out)
+    run_contacts(out)
     write_json(
         joinpath(out, "metrics.json"),
         (; budgets = run_budgets(out), passes = run_passes(out), fleet = run_fleet(out))

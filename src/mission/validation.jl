@@ -1,4 +1,5 @@
-# Checks against public data: ten passes of three satellites that NASA Goddard recorded.
+# Checks against public data: twelve recorded passes of three satellites, and the contact
+# times that NOAA predicts for one of them.
 
 const JPSS1_PASSES = (
     (date = "2018-09-13", start = 2458375.25, max_elevation_deg = 84),
@@ -30,8 +31,15 @@ const _AQUA = (
     antenna = "aqua_antenna_gain.csv",
 )
 
+# The two passes that Oregon State University recorded. The report does not give the position or
+# the G/T of the station, so the position is the one of the university in Corvallis.
+const _OREGON = (;
+    _SNPP..., weakest = nothing, station = "Oregon State University",
+    changes = (; _SNPP.changes..., latitude_deg = 44.56, longitude_deg = -123.28),
+)
+
 """
-All ten recorded passes. `weakest` is the absolute signal that NASA gives for seven of them:
+All twelve recorded passes, ten at NASA Goddard and two at Oregon State University. `weakest` is the absolute signal that NASA gives for seven of them:
 Eb/N0 [dB] at the weakest point, its elevation [deg], the difference to the strongest point
 in the receiver log [dB] (the reports also give a larger value from a spectrum analyzer for
 Suomi NPP), and the measured G/T of the station straight up [dB/K].
@@ -65,11 +73,20 @@ const MEASURED_PASSES = (
         date = "2011-11-10", start = 2455875.717889, max_elevation_deg = 9,
         file = "pass_snpp_2011-11-10.csv", _SNPP..., weakest = nothing,
     ),
+    (;
+        date = "2011-11-27a", start = 2455892.908333, max_elevation_deg = 64,
+        file = "pass_oregon_2011-11-27a.csv", _OREGON...,
+    ),
+    (;
+        date = "2011-11-27b", start = 2455893.383333, max_elevation_deg = 67,
+        file = "pass_oregon_2011-11-27b.csv", _OREGON...,
+    ),
 )
 
 "The recorded pass: seconds after `start`, elevation [deg] and signal level [dB]."
 function measured_pass(pass)
     file = get(pass, :file, "pass_$(pass.date).csv")
+    # The Oregon files have a fourth column, the recorded Eb/N0
     t, elevation_deg, signal_db = read_columns(joinpath(_DATA, file))
     return (; t, elevation_deg, signal_db)
 end
@@ -194,6 +211,69 @@ function compare_pass(
         rms_db = _rms(data.signal_db .- model .- offset),
         constant_gain_rms_db = _rms(no_pattern .- _mean(no_pattern)),
     )
+end
+
+# The orbit of NOAA-20 (JPSS-1) in the public element set of 17 December 2026, 00:00 UTC
+# (catalog number 43013): angles [deg] and revolutions in one day
+const _NOAA20_ORBIT = (
+    epoch = 2461391.5, inclination = 98.7396, node = 288.8245, perigee = 100.8652,
+    mean_anomaly = 352.2157, revolutions = 14.19555429,
+)
+const _SVALBARD = (latitude_deg = 78.23, longitude_deg = 15.4)
+
+# The altitude [km] of the circular orbit with the published period. The published mean motion
+# contains a J2 term, which the propagator adds again.
+function _circular_altitude(orbit)
+    μ, J2 = 3.986004418e14, 1.08262668e-3
+    n = orbit.revolutions * 2π / 86400
+    a = cbrt(μ / n^2)
+    for _ in 1:20
+        j2 = 0.75J2 * (EARTH_RADIUS / a)^2 * (3cosd(orbit.inclination)^2 - 1)
+        a = cbrt(μ / n^2 * (1 + j2)^2)
+    end
+    return (a - EARTH_RADIUS) / 1.0e3
+end
+
+"""
+    compare_contacts(link; days = 24)
+
+Compare the contact times of the model with the times that NOAA predicts for NOAA-20 (JPSS-1)
+and its station in Svalbard. The model starts from the published orbit, and nothing is fitted.
+
+NOAA gives two windows for each contact. They agree with an elevation of 0 and 5 degrees. For
+each window, the result has `day`, `level_deg`, the start and stop of the model minus those of
+NOAA [s], and both durations [s]. `extra` is the number of contacts that only the model has.
+"""
+function compare_contacts(link::CompiledLink; days = 24)
+    columns = read_columns(joinpath(_DATA, "noaa20_svalbard_contacts.csv"))
+    keep = findall(<(86400 * days), columns[2])
+    rise, set, start, stop = getindex.(columns, Ref(keep))
+    orbit = _NOAA20_ORBIT
+    s = fly(
+        link; stop = last(set) + 600, saveat = 5.0, orbit.epoch,
+        altitude_km = _circular_altitude(orbit), inclination_deg = orbit.inclination,
+        raan_deg = orbit.node, anomaly_deg = mod(orbit.perigee + orbit.mean_anomaly, 360),
+        _SVALBARD...
+    )
+    rows, extra = NamedTuple[], 0
+    for (level, from, to) in ((0.0, rise, set), (5.0, start, stop))
+        above = s.elevation_deg .>= level
+        edges = findall(!=(0), diff(Int.(above)))
+        time(k) = s.t[k] + (s.t[k + 1] - s.t[k]) * (level - s.elevation_deg[k]) /
+            (s.elevation_deg[k + 1] - s.elevation_deg[k])
+        up, down = time.(filter(k -> !above[k], edges)), time.(filter(k -> above[k], edges))
+        extra += count(t -> first(from) - 300 < t < last(to) + 300, up) - length(from)
+        for (a, b) in zip(from, to)
+            u, d = up[argmin(abs.(up .- a))], down[argmin(abs.(down .- b))]
+            push!(
+                rows, (;
+                    day = a / 86400, level_deg = level, start_error_s = u - a,
+                    stop_error_s = d - b, noaa_s = b - a, model_s = d - u,
+                )
+            )
+        end
+    end
+    return (; rows, extra)
 end
 
 function _level_error(data, model_without_station, (ebn0, elevation, range, station_gt))
