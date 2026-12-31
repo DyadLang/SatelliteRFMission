@@ -18,6 +18,7 @@ Each part has one short equation. The values come from [public documents](../ref
 | `GroundStation` | Distance and angles from the two positions | Position of NASA Goddard, Oregon State University or Svalbard |
 | `Transmitter` | 10 log10(power) − circuit loss | Interface document of each satellite |
 | `JPSS1Antenna` | Table of gain against the angle from nadir | Measured pattern in the NASA reports. Mean of two cuts |
+| `JPSS1LowestGainAntenna` | The same, with another table | Lowest gain in all directions around the antenna, from the interface document |
 | `FreeSpacePath` | 20 log10(4π × distance × frequency / c) | Interface document (frequency) |
 | `Atmosphere` | Loss straight up / sin(elevation) | The published loss at 5° elevation |
 | `GroundReceiver` | Signal + G/T − fixed losses + 228.6 dB | Receiver requirement, or the G/T that NASA measured |
@@ -29,8 +30,8 @@ The mission link uses the same parts with other values: 8.2 GHz, 50 Mbit/s, 10 W
 |---|---|
 | `dyad/SatelliteOrbit.dyad`, `GroundStation.dyad` | Orbit and ground station |
 | `dyad/Transmitter.dyad` to `ContactRecorder.dyad` | One file for each radio part in the table above. `RainLoss.dyad` is extra |
-| `dyad/PartialSatelliteAntenna.dyad` | What each antenna has in common. `PatchAntenna` and `JPSS1Antenna` extend it |
-| `dyad/PartialRadioLink.dyad` | The complete link without the antenna. The three links extend it |
+| `dyad/PartialSatelliteAntenna.dyad` | What each antenna has in common. `PatchAntenna`, `JPSS1Antenna` and `JPSS1LowestGainAntenna` extend it |
+| `dyad/PartialRadioLink.dyad` | The complete link without the antenna. The four links extend it |
 | `dyad/LinkBudget.dyad`, `Constellation.dyad` | The link at one elevation, and many satellites |
 | `dyad/MissionExplorer.dyad`, `SatelliteGroundLinkTransient.dyad` | The analyses |
 | `dyad/*Test.dyad` | Published link budgets and tests of each component |
@@ -112,7 +113,7 @@ The passes above check the geometry with an orbit that is fitted to each pass. T
 4. Layouts near the limit are searched again in steps of 0.1°. The answer must hold for 30 days. The search also reports smaller constellations that miss the limit by less than half a minute.
 5. The tests run the full Dyad model for every satellite of the answer. The longest outage is the same as in the search, within the time step.
 
-The result is the smallest constellation found in this search. It is not a proven minimum. The study is for one station: a second station can also decrease the outage.
+The result is the smallest constellation found in this search. It is not a proven minimum. This search is for one station: a second station can also decrease the outage. For a region, see the last section.
 
 ## The full trade space
 
@@ -163,3 +164,88 @@ The 10-minute limit is a requirement, not a result. These searches change only t
 - The data is the contact time multiplied by 50 Mbit/s. One station antenna follows one satellite until its contact ends, and then needs 30 seconds to move. The 30 seconds are an assumption, and they change the data of the Earth-coverage designs by less than 1%. Protocol overhead is not included. With contact at all times, the maximum is 540 GB each day.
 
 `scripts/explore_limits.jl` calculates these values.
+
+## A region, and the loss of one satellite
+
+**Why one radio can serve a region.** JPSS-1, Suomi NPP and Aqua transmit their direct broadcast to each station in view. The study assumes the same for the mission: each satellite transmits at 20 W at all times, and each place has the station of the link model.
+
+**Requirement.** At all places from 20° to 50° N: no outage longer than 10 minutes, and not longer than 20 minutes after the loss of one satellite. The two limits and the region are our assumptions.
+
+**Method.** The search is the same as for one station, but the worst place decides. It removes each satellite, one at a time. The last check uses steps of 0.5° in latitude and 30° in longitude, and 10 days. A search with 2.5° steps in latitude alone missed the worst place of one layout. The maximum is 12 planes, and 6 for the station.
+
+| Smallest constellation, 700 km and 20 W | Mean gain | Longest outage: all, one lost | Lowest gain | Longest outage: all, one lost |
+|---|---|---|---|---|
+| Station in Hawaii | 12 in 2 planes | 9.4, 27.0 min | 15 in 5 planes | 9.6, 25.4 min |
+| Station, also after a loss | 16 in 2 planes | 5.3, 17.8 min | 18 in 2 planes | 7.8, 18.6 min |
+| Region | 24 in 4 planes | 9.3, 25.5 min | 28 in 7 planes | 9.4, 20.8 min |
+| Region, also after a loss | 24 in 6 planes | 9.8, 19.5 min | 28 in 7 planes | 9.3, 19.8 min |
+
+With a maximum of 6 planes, the last row needs 36 satellites with the lowest gain.
+
+**Weaker links.** The same three layouts, with steps of 0.5° in latitude and 5 days. "Worst pass" is a signal 5.1 dB below the model from 5° to 10° elevation, as on one side of one recorded pass:
+
+| Longest outage: all, one lost | Contact from | 24 in 4 planes | 24 in 6 planes | 28 in 7 planes |
+|---|---:|---:|---:|---:|
+| Mean gain | 6.5° | 9.3, 25.5 min | 10.0, 19.4 min | 7.2, 16.9 min |
+| 0.5 dB weaker | 7.0° | 10.0, 26.2 min | 10.5, 20.3 min | 7.5, 17.3 min |
+| 1 dB weaker | 7.6° | 10.8, 26.8 min | 11.1, 21.4 min | 7.9, 17.8 min |
+| 1.5 dB weaker | 8.2° | 11.7, 28.2 min | 15.6, 29.3 min | 8.3, 18.3 min |
+| 2 dB weaker | 8.9° | 12.9, 29.0 min | 15.9, 30.1 min | 8.8, 18.9 min |
+| 2.5 dB weaker | 9.6° | 14.5, 30.1 min | 16.2, 31.3 min | 9.3, 19.6 min |
+| 3 dB weaker | 10.4° | 30.8, 46.5 min | 16.5, 42.3 min | 9.8, 20.3 min |
+| Lowest measured gain | 9.8° | 16.2, 30.6 min | 16.2, 42.1 min | 9.4, 19.8 min |
+| Lowest measured gain, 0.2 dB weaker | 10.1° | 17.3, 31.0 min | 16.4, 42.3 min | 9.7, 20.1 min |
+| Lowest measured gain, 0.5 dB weaker | 10.5° | 30.9, 47.1 min | 16.6, 42.4 min | 10.0, 20.5 min |
+| Worst pass | 10.0° | 16.8, 30.8 min | 16.3, 42.2 min | 9.6, 19.9 min |
+
+- **24 satellites have no reserve.** With 0.5 dB less, neither layout keeps the limits.
+- **With the mean gain, 28 satellites in 7 planes keep both limits with a link up to 2.5 dB weaker.** They also keep them with the lowest gain and with the worst pass. With the lowest gain, the inclination must stay between 43.4° and 44.0°. With the mean gain, they also keep the limits from 8° to 53° N.
+- **The two reserves do not add.** The 2.5 dB is with the mean gain. With the lowest gain, the 28 satellites have 19.8 min after a loss, and 20.1 min with 0.2 dB less. A measurement of the real antenna and of the signal at low elevation shows if 24, 28 or more satellites are necessary.
+
+**Satellites necessary for each link error.** One search for each error, with the two limits. In the first row, the link is weaker at all elevations. In the second row, only below 10°:
+
+| Link weaker than the model | 0 dB | 0.5 dB | 1 dB | 2 dB | 3 dB | 4 dB | 5 dB | 6 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| At all elevations | 24 | 28 | 28 | 28 | 32 | 35 | 36 | 45 |
+| Only below 10° | 24 | – | 28 | 28 | 28 | 28 | 28 | 28 |
+
+With an error only below 10°, contact starts at 10° or lower, so 28 satellites are always sufficient. The worst recorded pass is an error of this type. For the absolute level, the largest measured error is 1.4 dB below the model, which 28 satellites also cover. These are mean values. Short dips of the signal are not included.
+
+**Rain.** With the rain part in the link (constant rain of 10 mm/h, mean gain), contact starts at 12.2°. The 28 satellites then have 17.5 min, and 28.8 min after a loss. The search finds 35 satellites in 7 planes. With the lowest gain and the same rain, it finds 45 satellites in 9 planes. `RainLoss` calculates the rain noise with a station noise of 150 K. This value is not connected to the G/T of `GroundReceiver`, so change the two together.
+
+**Number of planes.** The best layout of 24 satellites with the mean gain, with inclinations in steps of 0.5°:
+
+| Planes | 3 | 4 | 6 | 8 | 12 |
+|---|---:|---:|---:|---:|---:|
+| All operate | 57.8 min | 10.0 min | 9.8 min | 10.4 min | 9.9 min |
+| One lost | 69.9 min | 25.6 min | 19.5 min | 25.0 min | 23.6 min |
+
+**One weak transmitter.** The link model gives the usable elevations of the weak satellite. The other 23 have 20 W:
+
+| Power of the weak satellite | 0 to 3 W | 4 W | 5 W | 10 W | 15 W | 20 W |
+|---|---:|---:|---:|---:|---:|---:|
+| 6 planes | 19.4 min | 15.8 min | 15.7 min | 14.8 min | 10.3 min | 9.8 min |
+| 4 planes | 25.5 min | 25.1 min | 15.5 min | 11.8 min | 10.0 min | 9.3 min |
+
+**After the operator moves the satellites.** The values after a loss are for the time before the other satellites move. If the operator moves the remaining satellites of that plane to equal distances, the longest outage is 13.0 min (24 in 4 planes), 19.3 min (24 in 6 planes) and 17.0 min (28 in 7 planes). Thus, 4 planes are the better layout if this move is fast and the link is as good as the model. The study does not include the time for the move.
+
+**Check with the full Dyad model.** We flew all satellites for three days at the place with the longest outage:
+
+| Layout, gain and place | All operate: search, model | One lost: search, model |
+|---|---|---|
+| 28 in 7 planes, mean, 40° N, 150° W | 7.2, 7.2 min | 14.5, 14.5 min |
+| 28 in 7 planes, mean, 20° N, 150° W | 6.3, 6.4 min | 16.9, 16.9 min |
+| 28 in 7 planes, lowest, 37° N, 180° W | 9.3, 9.3 min | 16.2, 16.2 min |
+| 28 in 7 planes, lowest, 20° N, 150° W | 8.1, 8.2 min | 19.8, 19.8 min |
+| 24 in 6 planes, mean, 29° N, 150° W | 9.8, 9.8 min | 16.4, 16.4 min |
+| 24 in 6 planes, mean, 50° N, 165° W | 6.5, 6.5 min | 19.4, 19.3 min |
+| 24 in 4 planes, mean, 21° N, 135° W | 9.3, 9.3 min | 22.2, **25.2** min |
+| 24 in 4 planes, mean, 30° N, 135° E | 8.0, 8.0 min | 25.5, 25.5 min |
+
+The 3-minute difference comes from one short contact near the lowest usable elevation. The search has the contact and the model does not, and two gaps become one. The search also gives 25.3 minutes if the lowest elevation is 0.1° higher. For 24 satellites in 6 planes, the longest outage of the region increases by only 0.2 minutes with this 0.1°.
+
+**One Dyad model with 24 satellites.** `Constellation` contains the 24 satellites. Its parameters `weak_satellite` and `weak_power` make one of them weak or lost. The `region` tests compare it with the search at the place where a loss is worst, with one lost satellite and with 5 W.
+
+**Not included:** the cost of transmitter power (solar array, battery and heat), the time to move the other satellites or to launch a new one, the cost of more planes, power in eclipse, interference between satellites, and terrain. No flight data checks these numbers.
+
+`scripts/explore_region.jl` and `scripts/check_region.jl` calculate these values.

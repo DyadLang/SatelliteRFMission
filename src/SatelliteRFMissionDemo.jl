@@ -17,12 +17,14 @@ using SciMLBase: SciMLBase, remake, solve
 
 include("mission/link.jl")
 include("mission/constellation.jl")
+include("mission/region.jl")
 include("mission/validation.jl")
 include("explorer/explorer.jl")
 
 export CompiledLink, compile_link, parameter_value, fly, link_curve, usable_elevations,
     WalkerConstellation, walker_elements, smallest_constellation, size_mission,
-    fly_constellation, daily_data, longest_outage, JPSS1_PASSES, MEASURED_PASSES,
+    fly_constellation, daily_data, longest_outage, size_region, region_outage,
+    smallest_region_constellation, worst_outage, worst_failed_outage, JPSS1_PASSES, MEASURED_PASSES,
     measured_pass, compare_pass, compare_contacts, antenna_table
 
 end # module SatelliteRFMissionDemo

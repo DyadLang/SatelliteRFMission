@@ -4,7 +4,8 @@ using Test
 const RF = SatelliteRFMissionDemo
 
 # Run everything, or only some groups: Pkg.test(test_args = ["budgets", "passes"])
-const GROUPS = isempty(ARGS) ? ["budgets", "passes", "contacts", "mission", "explorer"] : ARGS
+const ALL_GROUPS = ["budgets", "passes", "contacts", "mission", "region", "explorer"]
+const GROUPS = isempty(ARGS) ? ALL_GROUPS : ARGS
 
 # Published link budgets and tests of each component, written in Dyad (dyad/*Test.dyad)
 "budgets" in GROUPS && include("../generated/tests.jl")
@@ -175,6 +176,114 @@ if "mission" in GROUPS
     end
 end
 
+if "region" in GROUPS
+    @testset "A region and the failure of one satellite" begin
+        link = compile_link(SatelliteGroundLinkEarthCoverage)
+        design = RF.REGION_DESIGN
+        (; elevations, epoch) = RF._link_elevations(link; design...)
+        outage(c; grid...) = region_outage(c, elevations; epoch, grid...)
+
+        # One place gives the outage of the search for one station
+        station = size_mission(link; design...).constellation
+        hawaii = (; latitudes = [21.3], longitudes = [-157.9], days = 30)
+        r = outage(station; hawaii...)
+        @test worst_outage(r) ≈ station.longest_outage_min atol = 0.2
+        # Without one of its 12 satellites, the outage is almost three times longer
+        @test worst_failed_outage(r) ≈ 27 atol = 0.5
+        # A failed satellite that keeps all its contacts changes nothing. With a part of its
+        # contacts, the outage is between the two.
+        same = outage(station; hawaii..., failed_elevations = elevations)
+        @test worst_failed_outage(same) == worst_outage(r)
+        part = outage(station; hawaii..., failed_elevations = [(30.0, 90.0)])
+        @test worst_outage(r) <= worst_failed_outage(part) <= worst_failed_outage(r)
+
+        # The smallest fleet for the region, with and without a failure. The number is the
+        # same, but the layout is not.
+        start = (; min_satellites = 23)
+        four = size_region(link; design..., max_failed_outage_min = Inf, search = start)
+        # From one satellite, so that a smaller fleet would be found
+        six = size_region(link; design...)
+        @test (four.constellation.satellites, four.constellation.planes) == (24, 4)
+        @test (six.constellation.satellites, six.constellation.planes) == (24, 6)
+        # More places than in the search
+        dense = (; latitudes = 20.0:0.5:50.0, longitudes = -180.0:24.0:156.0, days = 3)
+        r4, r6 = outage(RF.REGION_FLEETS.four_planes; dense...),
+            outage(RF.REGION_FLEETS.six_planes; dense...)
+        @test max(worst_outage(r4), worst_outage(r6)) <= 10
+        @test worst_failed_outage(r6) <= 20 < 25 < worst_failed_outage(r4)
+        # With the lowest measured gain, only the fleet with 28 satellites keeps both limits
+        low = RF.lowest_gain_elevations(RF.link_curve(link; design...))
+        @test low[1][1] ≈ 9.83 atol = 0.05
+        l6, l7 = (
+            region_outage(c, low; epoch, dense...)
+                for c in (RF.REGION_FLEETS.six_planes, RF.REGION_FLEETS.seven_planes)
+        )
+        @test worst_outage(l7) <= 10 < 15 < worst_outage(l6)
+        @test worst_failed_outage(l7) <= 20 < 40 < worst_failed_outage(l6)
+        # The link with the lowest-gain antenna component gives almost the same elevations.
+        # The small difference comes from the shape of the Earth: `lowest_gain_elevations`
+        # uses a sphere for the antenna angle, and the link uses the WGS-84 ellipsoid.
+        worst_case = compile_link(SatelliteGroundLinkLowestGain)
+        direct = RF._link_elevations(worst_case; design...).elevations
+        @test length(direct) == length(low)
+        @test all(maximum(abs.(a .- b)) < 0.05 for (a, b) in zip(direct, low))
+        # The full Dyad model of the 28 satellites, at the place where a loss is worst
+        c7, at = RF.REGION_FLEETS.seven_planes, argmax(l7.failed)
+        full = fly_constellation(
+            worst_case, c7; saveat = 10.0, days = 3, latitude_deg = l7.latitudes[at[1]],
+            longitude_deg = l7.longitudes[at[2]], design...
+        )
+        others = reduce(+, full.contacts) .- full.contacts[at[3]] .> 0
+        @test longest_outage(others, full.dt) ≈ l7.failed[at] atol = 0.4
+        @test 19 < longest_outage(others, full.dt) <= 20
+        # Each column of the contacts belongs to the correct satellite
+        place = (; latitude_deg = 50.0, longitude_deg = 30.0)
+        g = RF._search_grid(;
+            design.altitude_km, place.latitude_deg, elevations, dt = 10.0, days = 1
+        )
+        columns, _, _ = RF._place_contacts(
+            RF.REGION_FLEETS.seven_planes, g, g, -RF.jd_to_gmst(epoch),
+            deg2rad(place.longitude_deg)
+        )
+        each = RF.geometric_contacts(
+            RF.REGION_FLEETS.seven_planes, elevations; place..., epoch, days = 1
+        )
+        @test all(columns[:, k] == each[k] for k in 1:28)
+        @test !(columns[:, 1] == each[2])
+
+        # One Dyad model with all 24 satellites, at the place where a failure is worst
+        c, at = RF.REGION_FLEETS.six_planes, argmax(r6.failed)
+        place = (; latitude_deg = r6.latitudes[at[1]], longitude_deg = r6.longitudes[at[2]])
+        model = RF.simplify_model(Constellation(; name = :fleet, N = 24))
+        problem = RF.ODEProblem(
+            model,
+            [
+                model.planes => c.planes, model.phasing => c.phasing,
+                model.inclination_deg => c.inclination_deg, model.altitude_km => 700,
+                model.transmit_power => 20, model.latitude_deg => place.latitude_deg,
+                model.longitude_deg => place.longitude_deg,
+            ],
+            (0.0, 86400.0)
+        )
+        # Every satellite operates, one is lost, and one has 5 W
+        for (satellite, power) in ((0, 0.001), (at[3], 0.001), (at[3], 5.0))
+            changed = RF.remake(
+                problem; p = [model.weak_satellite => satellite, model.weak_power => power]
+            )
+            solution = RF.solve(changed, RF.Tsit5(); saveat = 10.0, dtmax = 30.0)
+            weak = power < 1 ? empty(elevations) :
+                RF._link_elevations(link; design..., transmit_power = power).elevations
+            fast = outage(
+                c; latitudes = [place.latitude_deg], longitudes = [place.longitude_deg],
+                days = 1, failed_elevations = weak, satellites = [max(satellite, 1)]
+            )
+            expected = satellite == 0 ? worst_outage(fast) : worst_failed_outage(fast)
+            @test longest_outage(solution[model.coverage.in_contact] .> 0.5, 10.0) ≈
+                expected atol = 0.4
+        end
+    end
+end
+
 if "explorer" in GROUPS
     @testset "Mission explorer analysis" begin
         solution = MissionExplorer(port = 18344)
@@ -193,6 +302,17 @@ if "explorer" in GROUPS
             "\"fleet\":null",
             get_page("/size?link=1&data_rate_mbps=150&transmit_power=1&gt_zenith_db=15")
         )
+        # The page for the region: the limits with all satellites and after a failure
+        @test occursin("<html", get_page("/region"))
+        @test occursin("\"satellites\":24,\"planes\":6", get_page("/region_setup"))
+        number(text) = parse(Float64, match(r"\"longest\":([\d.]+)", text)[1])
+        @test 9 < number(get_page("/region_answer?link=2")) <= 10
+        @test 18 < number(get_page("/region_answer?link=2&failed=5")) <= 20
+        @test number(get_page("/region_answer?link=2&fleet=2&failed=5")) > 25
+        # The plot below the map has the same longest outage as the title
+        page = get_page("/region_answer?link=2&failed=5")
+        plot = parse.(Float64, split(match(r"\"series\":\[([^\]]*)\]", page)[1], ","))
+        @test maximum(plot) ≈ number(page) atol = 1
         @test startswith(get_page("/size?altitude_km=abc"), "HTTP/1.1 400")
         @test startswith(get_page("/nothing"), "HTTP/1.1 404")
         close(x)

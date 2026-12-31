@@ -5,13 +5,16 @@
 
 
 @doc Markdown.doc"""
-   Constellation(; name, N, planes, phasing, altitude_km, inclination_deg, __overrides)
+   Constellation(; name, N, planes, phasing, altitude_km, inclination_deg, latitude_deg, longitude_deg, transmit_power, weak_satellite, weak_power, __overrides)
 
-Represents a Walker constellation of equal radio links and one ground station.
+Represents a Walker constellation of equal radio links and one place on the ground.
 
 The orbit planes are at equal distances around the equator. Each plane has N/planes
 satellites. `phasing` is the Walker number F: the satellites in the next plane are
 360 F/N degrees farther along the orbit.
+
+One satellite can have a weak transmitter. Set `weak_satellite` to its number, and
+`weak_power` to the power that remains. With 0.001 W, the satellite is lost.
 
 This model checks the fast search in one simulation (`test/runtests.jl`).
 
@@ -24,8 +27,13 @@ This model checks the fast search in one simulation (`test/runtests.jl`).
 | `phasing`         | Walker phasing number F                         | --  |   0 |
 | `altitude_km`         | Orbit altitude [km]                         | --  |   550.0 |
 | `inclination_deg`         | Orbit inclination [deg]                         | --  |   25.0 |
+| `latitude_deg`         | Latitude of the place on the ground, north positive [deg]                         | --  |   21.3 |
+| `longitude_deg`         | Longitude of the place on the ground, east positive [deg]                         | --  |   -157.9 |
+| `transmit_power`         | Transmitter output power of each satellite [W]                         | W  |   10.0 |
+| `weak_satellite`         | Number of the satellite with a weak transmitter. 0 is no satellite.                         | --  |   0 |
+| `weak_power`         | Transmitter output power of the weak satellite [W]                         | W  |   0.001 |
 """
-@component function Constellation(; name = nothing, var"N"=18, var"planes"=Float64(3), var"phasing"=Float64(0), var"altitude_km"=Float64(550.0), var"inclination_deg"=Float64(25.0), __overrides = Dict{String, Any}())
+@component function Constellation(; name = nothing, var"N"=18, var"planes"=Float64(3), var"phasing"=Float64(0), var"altitude_km"=Float64(550.0), var"inclination_deg"=Float64(25.0), var"latitude_deg"=21.3, var"longitude_deg"=-157.9, var"transmit_power"=Float64(10.0), var"weak_satellite"=Float64(0), var"weak_power"=0.001, __overrides = Dict{String, Any}())
   isnothing(name) && throw(ArgumentError("""
     The `name` keyword must be provided. Please consider using the `@named` macro,
     like so:
@@ -49,6 +57,11 @@ This model checks the fast search in one simulation (`test/runtests.jl`).
   haskey(__overrides, "phasing") && (phasing = pop!(__overrides, "phasing"))
   haskey(__overrides, "altitude_km") && (altitude_km = pop!(__overrides, "altitude_km"))
   haskey(__overrides, "inclination_deg") && (inclination_deg = pop!(__overrides, "inclination_deg"))
+  haskey(__overrides, "latitude_deg") && (latitude_deg = pop!(__overrides, "latitude_deg"))
+  haskey(__overrides, "longitude_deg") && (longitude_deg = pop!(__overrides, "longitude_deg"))
+  haskey(__overrides, "transmit_power") && (transmit_power = pop!(__overrides, "transmit_power"))
+  haskey(__overrides, "weak_satellite") && (weak_satellite = pop!(__overrides, "weak_satellite"))
+  haskey(__overrides, "weak_power") && (weak_power = pop!(__overrides, "weak_power"))
 
   ### Structural Parameters (functions)
 
@@ -75,6 +88,21 @@ This model checks the fast search in one simulation (`test/runtests.jl`).
   __local__inclination_deg = inclination_deg
   append!(__params, @parameters (inclination_deg::Real), [description = "Orbit inclination [deg]"])
   __dyad_seed_parameter!(__initial_conditions, __bindings, inclination_deg, __local__inclination_deg)
+  __local__latitude_deg = latitude_deg
+  append!(__params, @parameters (latitude_deg::Real), [description = "Latitude of the place on the ground, north positive [deg]"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, latitude_deg, __local__latitude_deg)
+  __local__longitude_deg = longitude_deg
+  append!(__params, @parameters (longitude_deg::Real), [description = "Longitude of the place on the ground, east positive [deg]"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, longitude_deg, __local__longitude_deg)
+  __local__transmit_power = transmit_power
+  append!(__params, @parameters (transmit_power::Real), [description = "Transmitter output power of each satellite [W]"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, transmit_power, __local__transmit_power)
+  __local__weak_satellite = weak_satellite
+  append!(__params, @parameters (weak_satellite::Real), [description = "Number of the satellite with a weak transmitter. 0 is no satellite."])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, weak_satellite, __local__weak_satellite)
+  __local__weak_power = weak_power
+  append!(__params, @parameters (weak_power::Real), [description = "Transmitter output power of the weak satellite [W]"])
+  __dyad_seed_parameter!(__initial_conditions, __bindings, weak_power, __local__weak_power)
 
   ### Final Parameters (assignments)
 
@@ -92,7 +120,7 @@ This model checks the fast search in one simulation (`test/runtests.jl`).
   __sub_satellites_overrides = __pop_subcomponent_overrides!(__overrides, "satellites")
   satellites = System[]
   for i in 1:N
-    push!(satellites, SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage(; altitude_km=ModelingToolkit.default_to_parentscope(altitude_km), inclination_deg=ModelingToolkit.default_to_parentscope(inclination_deg), raan_deg=ModelingToolkit.default_to_parentscope(360 / planes * floor((i - 1) * planes / N)), anomaly_deg=ModelingToolkit.default_to_parentscope(360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)), name=Symbol("satellites", "⸺", i), __overrides = __sub_satellites_overrides))
+    push!(satellites, SatelliteRFMissionDemo.SatelliteGroundLinkEarthCoverage(; transmit_power=ModelingToolkit.default_to_parentscope(ifelse(i == weak_satellite, weak_power, transmit_power)), latitude_deg=ModelingToolkit.default_to_parentscope(latitude_deg), longitude_deg=ModelingToolkit.default_to_parentscope(longitude_deg), altitude_km=ModelingToolkit.default_to_parentscope(altitude_km), inclination_deg=ModelingToolkit.default_to_parentscope(inclination_deg), raan_deg=ModelingToolkit.default_to_parentscope(360 / planes * floor((i - 1) * planes / N)), anomaly_deg=ModelingToolkit.default_to_parentscope(360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)), name=Symbol("satellites", "⸺", i), __overrides = __sub_satellites_overrides))
   end
   append!(__systems, satellites)
   # Subcomponent coverage of type SatelliteRFMissionDemo.ConstellationCoverage

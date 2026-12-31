@@ -3,7 +3,7 @@
 #
 # Running the analysis compiles its two radio links once and starts a small web server for
 # this computer only. The page (explorer.html) asks it for a new answer each time a slider
-# moves.
+# moves. A second page (region.html) shows a region and the failure of one satellite.
 
 using Sockets: Sockets, @ip_str, accept, listenany
 
@@ -161,6 +161,92 @@ function explorer_trade(x::MissionExplorerServer, query)
     return (; power = collect(TRADE_POWERS), counts = collect.(counts))
 end
 
+# --- The page for a region (region.html) ---
+
+const REGION_FAILED_LIMIT_MIN = 20.0
+const REGION_CHECK_DAYS = 3
+const REGION_NOTES = (station = ", for one station", seven_planes = ", with link reserve")
+# The places on the map, and in the plot below it
+const REGION_CELLS = (; latitudes = REGION_LATITUDES, longitudes = -177.5:5.0:177.5)
+
+function region_setup(x::MissionExplorerServer)
+    return (;
+        antennas = x.names, power = REGION_DESIGN.transmit_power,
+        south = first(REGION_LATITUDES), north = last(REGION_LATITUDES),
+        latitudes = collect(REGION_CELLS.latitudes),
+        longitudes = collect(REGION_CELLS.longitudes),
+        fleets = [
+            (; c.satellites, c.planes, note = get(REGION_NOTES, k, ""))
+                for (k, c) in pairs(REGION_FLEETS)
+        ],
+        epoch_gmst = rem2pi(jd_to_gmst(parameter_value(x.links[1], :epoch)), RoundDown),
+    )
+end
+
+"""
+The time without contact at the worst place. One value for each 30 s. The places are the ones
+of the map and `worst_place`, which has the longest outage. Also the time [s] at which that
+outage ends.
+"""
+function _region_series(c, elevations, failed_elevations, failed, epoch, worst_place)
+    dt, days = 30.0, REGION_CHECK_DAYS
+    (; latitudes, longitudes) = REGION_CELLS
+    places = [[(la, lo) for la in latitudes for lo in longitudes]; worst_place]
+    worst = [zeros(round(Int, 86400days / dt) + 1) for _ in places]
+    Threads.@threads :dynamic for k in eachindex(places)
+        latitude_deg, longitude_deg = places[k]
+        grid(e) = _search_grid(; c.altitude_km, latitude_deg, elevations = e, dt, days)
+        contacts, reduced, number = _place_contacts(
+            c, grid(elevations), grid(failed_elevations), -jd_to_gmst(epoch),
+            deg2rad(longitude_deg)
+        )
+        failed == 0 || (@views number .+= reduced[:, failed] .- contacts[:, failed])
+        for j in 2:length(number)
+            number[j] > 0 || (worst[k][j] = worst[k][j - 1] + dt / 60)
+        end
+    end
+    return reduce((a, b) -> max.(a, b), worst), dt * (argmax(worst[end]) - 1)
+end
+
+"The outage of one constellation in the region, with all satellites or after one failure."
+function region_answer(x::MissionExplorerServer, query)
+    q = Dict(split(part, '='; limit = 2) for part in split(query, '&'; keepempty = false))
+    number(key, low, high, default) =
+        clamp(parse(Float64, get(q, key, string(default))), low, high)
+    link = x.links[round(Int, number("link", 1, length(x.links), 1))]
+    c = REGION_FLEETS[round(Int, number("fleet", 1, length(REGION_FLEETS), 1))]
+    failed = round(Int, number("failed", 0, c.satellites, 0))
+    design(power) = _link_elevations(link; c.altitude_km, transmit_power = power)
+    (; elevations, epoch) = design(number("transmit_power", 1, 40, REGION_DESIGN.transmit_power))
+    power = number("failed_power", 0, 40, 0)
+    failed_elevations = failed == 0 || power == 0 ? empty(elevations) : design(power).elevations
+    r = region_outage(
+        c, elevations; epoch, failed_elevations, days = REGION_CHECK_DAYS,
+        latitudes = first(REGION_LATITUDES):1.0:last(REGION_LATITUDES),
+        satellites = failed == 0 ? (1:0) : (failed:failed)
+    )
+    outages = failed == 0 ? r.all : r.failed[:, :, 1]
+    at = argmax(outages)
+    place = (r.latitudes[at[1]], r.longitudes[at[2]])
+    rates, e = _orbit_rates(c.altitude_km, c.inclination_deg), walker_elements(c)
+    pairs_of(ranges) = [[a, b] for (a, b) in ranges]
+    series, ends = _region_series(
+        c, elevations, failed_elevations, failed, epoch, place
+    )
+    return (;
+        longest = maximum(outages), latitude = place[1], longitude = place[2],
+        limit = failed == 0 ? x.mission.max_outage_min : REGION_FAILED_LIMIT_MIN,
+        days = REGION_CHECK_DAYS, usable = pairs_of(elevations),
+        failed_usable = pairs_of(failed_elevations),
+        series, ends,
+        fleet = (;
+            c.satellites, c.inclination_deg, c.altitude_km, node = [k.raan_deg for k in e],
+            angle = [k.anomaly_deg for k in e], node_rate = rates.node,
+            angle_rate = rates.argument, earth_rate = rates.earth,
+        ),
+    )
+end
+
 function _respond(io, status, type, body)
     return write(
         io,
@@ -180,10 +266,12 @@ function _serve(x::MissionExplorerServer, io)
     path, query = [split(request[2], '?'; limit = 2); ""][1:2]
     answers = Dict(
         "/setup" => (x, _) -> explorer_setup(x), "/size" => explorer_answer,
-        "/range" => explorer_range, "/trade" => explorer_trade
+        "/range" => explorer_range, "/trade" => explorer_trade,
+        "/region_setup" => (x, _) -> region_setup(x), "/region_answer" => region_answer
     )
-    return if path == "/"
-        _respond(io, "200 OK", "text/html", read(joinpath(@__DIR__, "explorer.html")))
+    pages = Dict("/" => "explorer.html", "/region" => "region.html")
+    return if haskey(pages, path)
+        _respond(io, "200 OK", "text/html", read(joinpath(@__DIR__, pages[path])))
     elseif path == "/coastline"
         coastline = read(joinpath(@__DIR__, "coastline.json"))
         _respond(io, "200 OK", "application/json", coastline)
@@ -242,6 +330,7 @@ function serve_mission_explorer(
     )
     # Answer once first: this compiles everything, so the page opens ready.
     foreach(k -> explorer_answer(x, "link=$k"), eachindex(links))
+    region_answer(x, "link=1&failed=1")
     x.task = errormonitor(Threads.@spawn _answer_forever(x))
     atexit(() -> close(x))
     return x

@@ -5,7 +5,7 @@ All files come from public NASA and NOAA documents. Copies of the documents are 
 | File | Source | How it was made |
 |---|---|---|
 | `jpss1_antenna_gain.csv` | [JPSS-1 High Rate Data commissioning report](../ref/JPSS-1_HRD_Commissioning_NASA_DRL_2018_draft.pdf), NASA Direct Readout Laboratory, 2018 (draft), antenna pattern plot at 7.812 GHz | Read from the plot. Mean of the two published cuts, on both sides of nadir. The Suomi NPP report has the same plot |
-| `jpss1_antenna_min_gain.csv` | [JPSS-1 HRD RF ICD](../ref/JPSS-1_HRD_RF_ICD_470-REF-00184_RevA_2015.pdf), 470-REF-00184 Rev A, 2015, Figure B-1, "Measured HRD Antenna ATP Gain Data" | Read from the plot with `scripts/digitize/digitize_min_gain.py`. The lowest gain in all directions around the antenna, before and after the environment tests |
+| `jpss1_antenna_min_gain.csv` | [JPSS-1 HRD RF ICD](../ref/JPSS-1_HRD_RF_ICD_470-REF-00184_RevA_2015.pdf), 470-REF-00184 Rev A, 2015, Figure B-1, "Measured HRD Antenna ATP Gain Data" | Read from the plot with `scripts/digitize/digitize_min_gain.py`. The lowest gain in all directions around the antenna, before and after the environment tests. `JPSS1LowestGainAntenna` uses this table |
 | `jpss1_antenna_max_gain.csv` | The same figure | The highest gain, read with `scripts/digitize/digitize_more_passes.py` |
 | `aqua_antenna_gain.csv` | [Aqua Direct Broadcast interface document](../ref/Aqua_DB_IDD_GSFC-422-11-19-11_2002.pdf), GSFC 422-11-19-11, 2002, Figure B-1, "Average" | Read from the plot by eye, about 0.3 dB. It agrees with the 6.8, −7.2 and −4.1 dBi of the budget table |
 | `pass_2018-09-13.csv` and 3 more | The same report, signal level and elevation plots of four passes | Read from the plots. One row for each pixel column |

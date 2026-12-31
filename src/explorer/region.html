@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF region explorer</title>
+<style>
+:root { color-scheme: light; --bg:#fff; --ink:#17152b; --ink2:#5d5b70; --line:#e3e3ee; --sea:#f3f5fd; --land:#aeb5d6; --now:#372cd5; --bad:#c62f30; --shade:#e9e9f6; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --bg:#14131f; --ink:#efeffa; --ink2:#a9a8be; --line:#34334a; --sea:#1c1b2b; --land:#5b5e9c; --now:#8d86ff; --bad:#ff7b7b; --shade:#2a2940; } }
+* { box-sizing: border-box; }
+body { margin:0; padding:14px 20px; background:var(--bg); color:var(--ink); font:14px/1.4 system-ui, sans-serif; }
+main { max-width:1180px; margin:auto; }
+nav { display:flex; gap:18px; margin-bottom:6px; } nav a { color:var(--ink2); text-decoration:none; padding-bottom:2px; } nav a[aria-current] { color:var(--ink); font-weight:600; border-bottom:2px solid var(--now); }
+header { min-height:84px; } h1 { font-size:36px; font-weight:600; margin:0; line-height:1.2; } h1.bad { color:var(--bad); }
+h2 { font-size:13px; margin:14px 0 4px; } .sub { color:var(--ink2); }
+.top { display:grid; grid-template-columns:290px 1fr; gap:26px; } @media (max-width:760px) { .top { grid-template-columns:1fr; } }
+fieldset { border:0; padding:0; margin:0 0 12px; } legend { font-weight:600; padding:0; margin-bottom:5px; } .side { display:flex; }
+.side label { flex:1; } fieldset label { display:block; } fieldset input[type=radio] { position:absolute; opacity:0; }
+fieldset span { display:block; padding:7px 10px; border:1px solid var(--line); cursor:pointer; } .side span { text-align:center; }
+fieldset input:checked + span { background:var(--now); color:var(--bg); border-color:var(--now); } fieldset input:focus-visible + span { outline:2px solid var(--ink); }
+.control { display:grid; grid-template-columns:1fr auto; margin-top:8px; } .control output { font-weight:600; font-variant-numeric:tabular-nums; } .control input { grid-column:1 / 3; width:100%; margin:2px 0; accent-color:var(--now); }
+.control.off { opacity:.45; } button { font:inherit; color:inherit; background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:5px 10px; cursor:pointer; margin:8px 6px 0 0; } button:disabled { opacity:.45; cursor:default; }
+canvas { display:block; width:100%; border-radius:4px; } #map { cursor:crosshair; } #series { height:120px; cursor:pointer; }
+.key { display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--ink2); font-size:12px; margin-top:4px; } .key i { display:inline-block; width:14px; height:10px; margin-right:5px; vertical-align:-1px; }
+.row { display:flex; justify-content:space-between; } .busy h1 { opacity:.5; }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">One station</a><a href="/region" aria-current="page">Region</a></nav>
+  <header><h1 id="count" aria-live="polite">Calculating…</h1><div class="sub" id="detail"></div><div class="sub" id="note"></div></header>
+  <div class="top">
+    <div>
+      <fieldset class="side" id="antennas"><legend>Satellite antenna</legend></fieldset>
+      <fieldset id="fleets"><legend>Satellites</legend></fieldset>
+      <div class="control"><label for="power">Transmitter power</label><output id="powerOut"></output><input id="power" type="range" min="1" max="40" step="1"></div>
+      <div class="control off" id="failedBox"><label for="failed">Power of the failed satellite</label><output id="failedOut"></output><input id="failed" type="range" min="0" max="20" step="1" value="0" disabled></div>
+      <button id="repair" disabled>Repair the satellite</button><button id="play">Pause</button><button id="worst">Go to the longest outage</button>
+      <p class="sub">Click a satellite on the map to make it fail.</p>
+    </div>
+    <div>
+      <canvas id="map" role="img" aria-label="Map of the region, with the time since the last contact at each place"></canvas>
+      <div class="key"><span><i style="background:var(--now);opacity:.18"></i>Contact now, or a short time ago</span><span><i style="background:var(--now);opacity:.75"></i>Near the limit</span><span><i style="background:var(--bad)"></i>Above the limit of <b id="keyLimit"></b> min</span></div>
+      <h2>Longest time without contact at any place in the region (min)</h2>
+      <canvas id="series" role="img" aria-label="Longest time without contact at any place in the region, during three days"></canvas>
+      <div class="row sub"><span id="clock"></span><span>Click the plot to go to a time.</span></div>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id), css = v => getComputedStyle(document.documentElement).getPropertyValue('--' + v).trim();
+const rad = Math.PI / 180, RE = 6378.137, E2 = 0.00669437999014, DAY = 86400, STEP = 30;
+let setup, coast, now, link = 1, fleet = 0, broken = -1, time = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, running = false, again = false, cells = [], since = [], at = -1;
+const get = async path => { const r = await fetch(path); if (!r.ok) throw new Error(await r.text()); return r.json(); };
+const choose = (box, name, texts, first, use) => texts.forEach((text, k) => {
+  const i = Object.assign(document.createElement('input'), { type: 'radio', name, checked: k === first, onchange: () => use(k) }), s = Object.assign(document.createElement('span'), { textContent: text }), l = document.createElement('label');
+  l.append(i, s); $(box).append(l);
+});
+function build() {
+  choose('antennas', 'antenna', setup.antennas, setup.antennas.length - 1, k => { link = k + 1; ask(); }); link = setup.antennas.length;
+  choose('fleets', 'fleet', setup.fleets.map(f => `${f.satellites} in ${f.planes} planes${f.note}`), 0, k => { fleet = k; broken = -1; ask(); });
+  $('power').value = setup.power; $('power').oninput = labels; $('power').onchange = ask; $('failed').oninput = labels; $('failed').onchange = ask;
+  $('repair').onclick = () => { broken = -1; ask(); }; $('worst').onclick = () => { if (!now) return; playing = false; time = Math.max(0, now.ends - 120); labels(); drawMap(); drawSeries(); }; $('play').onclick = () => { playing = !playing; labels(); };
+  cells = setup.latitudes.flatMap(la => setup.longitudes.map(lo => ground(la, lo)));
+  labels();
+}
+function ground(la, lo) {
+  const a = la * rad, o = lo * rad, n = RE / Math.sqrt(1 - E2 * Math.sin(a) ** 2), up = [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)];
+  return { la, lo, up, p: [n * up[0], n * up[1], n * (1 - E2) * up[2]] };
+}
+function labels() {
+  const dB = 10 * Math.log10($('power').value / setup.power); $('powerOut').textContent = `${$('power').value} W` + (dB ? ` (${dB > 0 ? '+' : '−'}${Math.abs(dB).toFixed(1)} dB)` : ''); $('failedOut').textContent = broken < 0 ? '–' : +$('failed').value ? $('failed').value + ' W' : '0 W (lost)';
+  $('failed').disabled = $('repair').disabled = broken < 0; $('failedBox').classList.toggle('off', broken < 0); $('play').textContent = playing ? 'Pause' : 'Play';
+}
+async function ask() {
+  labels(); if (running) { again = true; return; }
+  running = true; let slow;
+  try {
+    do {
+      again = false; clearTimeout(slow); slow = setTimeout(() => document.body.classList.add('busy'), 400);
+      now = await get(`/region_answer?link=${link}&fleet=${fleet + 1}&transmit_power=${$('power').value}` + (broken < 0 ? '' : `&failed=${broken + 1}&failed_power=${$('failed').value}`));
+      if (!again) { at = -1; draw(); }
+    } while (again);
+  } catch (e) {
+    $('count').textContent = 'No result'; $('count').className = 'bad'; $('detail').textContent = '';
+    $('note').textContent = e instanceof TypeError ? 'The analysis has stopped. Run MissionExplorer again in Dyad Studio.' : 'The simulation failed: ' + e.message;
+  } finally { clearTimeout(slow); document.body.classList.remove('busy'); running = false; }
+}
+const text = m => m == null || m > 1440 ? 'more than one day' : m.toFixed(1) + ' min';
+function draw() {
+  const ok = now.longest != null && now.longest <= now.limit, area = `${setup.south}° to ${setup.north}° north`;
+  $('count').className = ok ? '' : 'bad'; $('count').textContent = `Longest outage: ${text(now.longest)}`; $('keyLimit').textContent = now.limit;
+  $('detail').textContent = (broken < 0 ? `All satellites operate. Limit: ${now.limit} min.` : `Satellite ${broken + 1} ${+$('failed').value ? 'has a weak transmitter' : 'is lost'}. Limit after a failure: ${now.limit} min.`) + ` Worst place: ${now.latitude}° north (circle).`;
+  $('note').textContent = `Each place from ${area} has the same ground station. Checked for ${now.days} days.` + (now.usable.length ? ` Contact starts at ${now.usable[0][0].toFixed(1)}° elevation.` : ' The link is too weak at every elevation.');
+  size();
+}
+// Circular orbits with the node drift and mean motion of the Dyad model, as on the page for one station
+function position(f, k, t) {
+  const O = f.node[k] * rad + (f.node_rate - f.earth_rate) * t - setup.epoch_gmst, u = f.angle[k] * rad + f.angle_rate * t, i = f.inclination_deg * rad, a = RE + f.altitude_km;
+  const co = Math.cos(O), so = Math.sin(O), cu = Math.cos(u), su = Math.sin(u);
+  return [a * (co * cu - so * su * Math.cos(i)), a * (so * cu + co * su * Math.cos(i)), a * su * Math.sin(i)];
+}
+function sees(r, g, ranges) {
+  const x = r[0] - g.p[0], y = r[1] - g.p[1], z = r[2] - g.p[2], up = x * g.up[0] + y * g.up[1] + z * g.up[2]; if (up <= 0) return false;
+  const e = Math.asin(up / Math.hypot(x, y, z)) / rad; return ranges.some(([a, b]) => e >= a && e <= b);
+}
+// Time since the last contact at each place, in steps of 30 s
+function contacts(t) {
+  const f = now.fleet, k = Math.floor(t / STEP); if (k === at) return;
+  let from = at >= 0 && k > at && k - at < 20 ? at + 1 : Math.max(0, k - 90);
+  if (from !== at + 1 || at < 0) since = cells.map(() => 0);
+  for (let j = from; j <= k; j++) {
+    const r = f.node.map((_, n) => position(f, n, j * STEP));
+    cells.forEach((g, c) => { since[c] = r.some((p, n) => sees(p, g, n === broken ? now.failed_usable : now.usable)) ? 0 : since[c] + STEP / 60; });
+  }
+  at = k;
+}
+const span = () => now.days * DAY;
+let W = 0, H = 0; const NORTH = 72, SOUTH = -60, X = lon => ((lon + 540) % 360) / 360 * W, Y = lat => (NORTH - lat) / (NORTH - SOUTH) * H;
+const place = r => [X(Math.atan2(r[1], r[0]) / rad), Y(Math.atan2(r[2], Math.hypot(r[0], r[1])) / rad)];
+function size() {
+  for (const [id, h] of [['map', Math.round($('map').clientWidth * 0.40)], ['series', 120]]) { const c = $(id), d = devicePixelRatio || 1; c.style.height = h + 'px'; c.width = c.clientWidth * d; c.height = h * d; c.getContext('2d').setTransform(d, 0, 0, d, 0, 0); }
+  W = $('map').clientWidth; H = Math.round(W * 0.40); drawMap(); drawSeries();
+}
+function drawMap() {
+  if (!now || !W) return; contacts(time);
+  const x = $('map').getContext('2d'), f = now.fleet; x.globalAlpha = 1; x.fillStyle = css('sea'); x.fillRect(0, 0, W, H);
+  const cw = W / setup.longitudes.length + .5, half = (setup.latitudes[1] - setup.latitudes[0]) / 2, c1 = css('now'), c2 = css('bad');
+  cells.forEach((g, c) => { const v = since[c] / now.limit; x.fillStyle = v > 1 ? c2 : c1; x.globalAlpha = v > 1 ? .85 : .12 + .63 * v; const top = Y(Math.min(g.la + half, setup.north)); x.fillRect(X(g.lo) - cw / 2, top, cw, Y(Math.max(g.la - half, setup.south)) - top + .5); });
+  x.globalAlpha = 1; x.strokeStyle = css('land'); x.lineWidth = 1.2; x.beginPath();
+  for (const l of coast) for (let k = 0, last; k < l.length; k += 2) { const px = X(l[k]), py = Y(l[k + 1]); (k && Math.abs(px - last) < W / 2) ? x.lineTo(px, py) : x.moveTo(px, py); last = px; }
+  x.stroke(); x.strokeStyle = css('ink'); x.lineWidth = 1.5; x.beginPath(); x.arc(X(now.longitude), Y(now.latitude), 6, 0, 7); x.stroke();
+  for (let k = 0; k < f.satellites; k++) {
+    const [px, py] = place(position(f, k, time)); x.beginPath(); x.lineWidth = 2;
+    if (k === broken) { x.strokeStyle = c2; x.arc(px, py, 7, 0, 7); x.fillStyle = css('bg'); x.fill(); x.stroke(); x.beginPath(); x.moveTo(px - 3.5, py - 3.5); x.lineTo(px + 3.5, py + 3.5); x.moveTo(px + 3.5, py - 3.5); x.lineTo(px - 3.5, py + 3.5); x.stroke(); }
+    else { x.arc(px, py, 5, 0, 7); x.fillStyle = css('ink'); x.fill(); x.strokeStyle = css('bg'); x.stroke(); }
+  }
+  const m = Math.floor(time / 60); $('clock').textContent = `Day ${1 + Math.floor(m / 1440)}, ${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+function drawSeries() {
+  if (!now) return; const x = $('series').getContext('2d'), w = $('series').clientWidth, L = 26, top = Math.max(1.25 * now.limit, 1.1 * Math.min(Math.max(...now.series), 3 * now.limit)), y = v => 114 - Math.min(v, top) / top * 106, px = k => L + k / now.series.length * (w - L);
+  x.clearRect(0, 0, w, 120); x.font = '11px system-ui'; x.fillStyle = css('ink2'); x.fillText('0', 12, 118); x.fillText(now.limit, 4, y(now.limit) + 4); if (Math.max(...now.series) > top) x.fillText('>' + Math.floor(top), 0, 12);
+  x.strokeStyle = css('now'); x.lineWidth = 1.6; x.beginPath(); now.series.forEach((v, k) => k ? x.lineTo(px(k), y(v)) : x.moveTo(px(k), y(v))); x.stroke();
+  x.strokeStyle = css('bad'); x.setLineDash([5, 4]); x.beginPath(); x.moveTo(L, y(now.limit)); x.lineTo(w, y(now.limit)); x.stroke(); x.setLineDash([]);
+  x.fillStyle = css('ink'); x.fillRect(L + time / span() * (w - L) - 1, 4, 2, 110);
+}
+$('series').onclick = e => { const b = $('series').getBoundingClientRect(); time = Math.min(Math.max(0, (e.clientX - b.left - 26) / (b.width - 26)), .999) * span(); drawMap(); drawSeries(); };
+$('map').onclick = e => {
+  if (!now || running) return; const b = $('map').getBoundingClientRect(), d = now.fleet.node.map((_, k) => { const [px, py] = place(position(now.fleet, k, time)); return Math.hypot(px - e.clientX + b.left, py - e.clientY + b.top); }), k = d.indexOf(Math.min(...d));
+  if (d[k] < 30) { broken = k === broken ? -1 : k; ask(); }
+};
+let last = performance.now();
+function tick(t) { const dt = Math.min(t - last, 100); last = t; if (now) { if (playing) time = (time + dt / 1000 * 150) % span(); drawMap(); drawSeries(); } requestAnimationFrame(tick); }
+new ResizeObserver(() => now && size()).observe($('map').parentElement);
+Promise.all([get('/region_setup'), get('/coastline')]).then(([s, c]) => { setup = s; coast = c; build(); requestAnimationFrame(tick); return ask(); });
+</script>
+</body>
+</html>

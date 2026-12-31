@@ -129,3 +129,11 @@ const _JPSS1_GAIN = read_columns(joinpath(@__DIR__, "..", "data", "jpss1_antenna
 "Measured JPSS-1 antenna gain [dBi] at an angle from nadir [deg]."
 jpss1_antenna_gain(angle_deg) = table_value(_JPSS1_GAIN[1], _JPSS1_GAIN[2], angle_deg)
 @register_symbolic jpss1_antenna_gain(angle_deg::Real)
+
+include_dependency(joinpath(@__DIR__, "..", "data", "jpss1_antenna_min_gain.csv"))
+const _JPSS1_LOWEST_GAIN =
+    read_columns(joinpath(@__DIR__, "..", "data", "jpss1_antenna_min_gain.csv"))
+"Lowest measured gain [dBi] in all directions around the same antenna."
+jpss1_lowest_gain(angle_deg) =
+    table_value(_JPSS1_LOWEST_GAIN[1], _JPSS1_LOWEST_GAIN[2], angle_deg)
+@register_symbolic jpss1_lowest_gain(angle_deg::Real)

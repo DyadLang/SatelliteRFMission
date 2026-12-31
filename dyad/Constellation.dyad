@@ -1,14 +1,17 @@
 """
-Represents a Walker constellation of equal radio links and one ground station.
+Represents a Walker constellation of equal radio links and one place on the ground.
 
 The orbit planes are at equal distances around the equator. Each plane has N/planes
 satellites. `phasing` is the Walker number F: the satellites in the next plane are
 360 F/N degrees farther along the orbit.
 
+One satellite can have a weak transmitter. Set `weak_satellite` to its number, and
+`weak_power` to the power that remains. With 0.001 W, the satellite is lost.
+
 This model checks the fast search in one simulation (`test/runtests.jl`).
 """
 component Constellation
-  satellites = [SatelliteGroundLinkEarthCoverage(altitude_km = altitude_km, inclination_deg = inclination_deg, raan_deg = 360 / planes * floor((i - 1) * planes / N), anomaly_deg = 360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)) for i in 1:N] {^satellites}
+  satellites = [SatelliteGroundLinkEarthCoverage(transmit_power = ifelse(i == weak_satellite, weak_power, transmit_power), latitude_deg = latitude_deg, longitude_deg = longitude_deg, altitude_km = altitude_km, inclination_deg = inclination_deg, raan_deg = 360 / planes * floor((i - 1) * planes / N), anomaly_deg = 360 * planes / N * (i - 1) + 360 * phasing / N * floor((i - 1) * planes / N)) for i in 1:N] {^satellites}
   coverage = ConstellationCoverage(N = N) {^coverage}
   "Number of satellites"
   structural parameter N::Integer = 18
@@ -20,6 +23,16 @@ component Constellation
   parameter altitude_km::Real = 550.0
   "Orbit inclination [deg]"
   parameter inclination_deg::Real = 25.0
+  "Latitude of the place on the ground, north positive [deg]"
+  parameter latitude_deg::Real = 21.3
+  "Longitude of the place on the ground, east positive [deg]"
+  parameter longitude_deg::Real = -157.9
+  "Transmitter output power of each satellite [W]"
+  parameter transmit_power::Power = 10.0
+  "Number of the satellite with a weak transmitter. 0 is no satellite."
+  parameter weak_satellite::Real = 0
+  "Transmitter output power of the weak satellite [W]"
+  parameter weak_power::Power = 0.001
 relations
   for i in 1:N
     connect(satellites[i].usable, coverage.usable[i]) {^id3}
